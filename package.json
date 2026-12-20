@@ -5,6 +5,7 @@
   "description": "Multi-calendar Raycast widget & zero-scroll calendar suite supporting Persian (Solar Hijri), Islamic (Lunar Hijri), and Gregorian with multi-country holidays, seasonal themes, and 6 adaptive widget faces.",
   "icon": "command-icon.png",
   "author": "developer",
+  "platforms": ["Windows"],
   "categories": [
     "Productivity",
     "System"
@@ -39,15 +40,30 @@
           "type": "dropdown",
           "required": false,
           "title": "Widget Face",
-          "description": "Choose between Rows, Stats, 4-Day SVG Tiles, Status, Big Hero Day, or 7-Day Week Ribbon.",
+          "description": "Choose between Rows, Stats Ring, 4-Day Tiles, Large Status, Big Hero Day, or 7-Day Week.",
           "default": "rows",
           "data": [
             { "title": "Rows (Clean 1-3 Lines)", "value": "rows" },
             { "title": "Stats Ring (Numeric + Weekday)", "value": "stats" },
-            { "title": "Tiles (4-Day SVG Strip)", "value": "tiles" },
-            { "title": "Status (BiDi-Safe Glance)", "value": "status" },
-            { "title": "Big Hero Day (SVG Focus)", "value": "hero" },
-            { "title": "7-Day Week Ribbon (SVG Strip)", "value": "week" }
+            { "title": "Tiles (Today + 3 Days)", "value": "tiles" },
+            { "title": "Status (Large Date)", "value": "status" },
+            { "title": "Big Hero Day (Large Day Number)", "value": "hero" },
+            { "title": "7-Day Week (Calendar Rows)", "value": "week" }
+          ]
+        },
+        {
+          "name": "widgetNumeralStyle",
+          "type": "dropdown",
+          "required": false,
+          "title": "Widget Numerals",
+          "description": "Use one numeral style for all calendars and dates in the widget.",
+          "default": "inherit",
+          "data": [
+            { "title": "Inherit Extension Setting", "value": "inherit" },
+            { "title": "Auto (Match Language)", "value": "auto" },
+            { "title": "Latin (0-9)", "value": "latin" },
+            { "title": "Persian (۰-۹)", "value": "persian" },
+            { "title": "Eastern Arabic (٠-٩)", "value": "arabic" }
           ]
         },
         {
@@ -59,8 +75,8 @@
           "default": "inherit",
           "data": [
             { "title": "Inherit Extension Setting", "value": "inherit" },
-            { "title": "Solar Hijri (Persian)", "value": "persian" },
-            { "title": "Lunar Hijri (Islamic)", "value": "islamic" },
+            { "title": "Persian (Solar Hijri)", "value": "persian" },
+            { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
             { "title": "Gregorian", "value": "gregorian" }
           ]
         },
@@ -74,8 +90,8 @@
           "data": [
             { "title": "Inherit Extension Setting", "value": "inherit" },
             { "title": "Gregorian", "value": "gregorian" },
-            { "title": "Lunar Hijri (Islamic)", "value": "islamic" },
-            { "title": "Solar Hijri (Persian)", "value": "persian" },
+            { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
+            { "title": "Persian (Solar Hijri)", "value": "persian" },
             { "title": "None (Hidden in Widget)", "value": "none" }
           ]
         },
@@ -88,9 +104,9 @@
           "default": "inherit",
           "data": [
             { "title": "Inherit Extension Setting", "value": "inherit" },
-            { "title": "Lunar Hijri (Islamic)", "value": "islamic" },
+            { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
             { "title": "Gregorian", "value": "gregorian" },
-            { "title": "Solar Hijri (Persian)", "value": "persian" },
+            { "title": "Persian (Solar Hijri)", "value": "persian" },
             { "title": "None (Hidden in Widget)", "value": "none" }
           ]
         }
@@ -147,8 +163,8 @@
       "description": "Main calendar shown first in widgets and as the large center number in monthly calendar cells.",
       "default": "persian",
       "data": [
-        { "title": "Solar Hijri (Persian)", "value": "persian" },
-        { "title": "Lunar Hijri (Islamic)", "value": "islamic" },
+        { "title": "Persian (Solar Hijri)", "value": "persian" },
+        { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
         { "title": "Gregorian", "value": "gregorian" }
       ]
     },
@@ -161,8 +177,8 @@
       "default": "gregorian",
       "data": [
         { "title": "Gregorian", "value": "gregorian" },
-        { "title": "Lunar Hijri (Islamic)", "value": "islamic" },
-        { "title": "Solar Hijri (Persian)", "value": "persian" },
+        { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
+        { "title": "Persian (Solar Hijri)", "value": "persian" },
         { "title": "None (Hidden)", "value": "none" }
       ]
     },
@@ -174,9 +190,9 @@
       "description": "Third calendar shown in widgets and bottom-right cell corner (choose None to hide).",
       "default": "islamic",
       "data": [
-        { "title": "Lunar Hijri (Islamic)", "value": "islamic" },
+        { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
         { "title": "Gregorian", "value": "gregorian" },
-        { "title": "Solar Hijri (Persian)", "value": "persian" },
+        { "title": "Persian (Solar Hijri)", "value": "persian" },
         { "title": "None (Hidden)", "value": "none" }
       ]
     },
@@ -251,8 +267,8 @@
       "type": "checkbox",
       "required": false,
       "title": "Online Holiday Sync",
-      "label": "Allow optional Nager.Date v3 sync (EG, US, GB)",
-      "description": "When enabled, Gregorian public holidays for supported countries are cached locally via Nager.Date API v3.",
+      "label": "Allow optional Nager holiday sync (EG, US, GB)",
+      "description": "Cache public holidays for supported countries from two years before through four years after the current year, with offline fallback.",
       "default": false
     },
     {

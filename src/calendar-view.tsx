@@ -31,15 +31,16 @@ import {
   escapeXml,
   formatDigitsWithStyle,
   generateMultiCalendarMonth,
+  getCalendarMonthBounds,
   getCalendarLabel,
   getSeasonInfo,
   getUiStrings,
   isWeekendJsDay,
   resolveEffectiveTheme,
   resolvePrimaryYearMonth,
-  SUPPORTED_COUNTRIES,
   toSvgDataUri,
 } from "./utils/date";
+import { holidayYearsForWindow, rollingHolidayYears, supportsHolidaySync, syncHolidayYears, useHolidaySync } from "./utils/holiday-cache";
 
 type CalendarViewMode = "table" | "season" | "grid" | "split" | "list";
 type CalendarViewPref = "remember" | CalendarViewMode;
@@ -59,49 +60,6 @@ interface Preferences {
   holidayCountry?: CountryCode;
   enableOnlineHolidaySync?: boolean;
   defaultCalendarView?: CalendarViewPref;
-}
-
-interface NagerHolidayItem {
-  date: string;
-  localName: string;
-  name: string;
-  global: boolean;
-}
-
-async function syncNagerHolidays(
-  year: number,
-  countryCode: CountryCode,
-): Promise<Record<string, HolidayEvent[]>> {
-  const meta = SUPPORTED_COUNTRIES.find((c) => c.code === countryCode);
-  if (!meta || !meta.supportsNager || countryCode === "NONE") return {};
-  const cacheKey = `nager-holidays-${countryCode}-${year}`;
-  try {
-    const cached = await LocalStorage.getItem<string>(cacheKey);
-    if (cached) {
-      return JSON.parse(cached) as Record<string, HolidayEvent[]>;
-    }
-  } catch {
-    // ignore cache parse errors
-  }
-
-  const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-  const data = (await response.json()) as NagerHolidayItem[];
-  const mapped: Record<string, HolidayEvent[]> = {};
-  for (const item of data) {
-    if (!item.date) continue;
-    if (!mapped[item.date]) mapped[item.date] = [];
-    mapped[item.date].push({
-      title: countryCode === "EG" ? item.localName || item.name : item.name || item.localName,
-      isHoliday: true,
-      country: countryCode,
-      calendar: "gregorian",
-    });
-  }
-  await LocalStorage.setItem(cacheKey, JSON.stringify(mapped));
-  return mapped;
 }
 
 function arrangeWeeksForDisplay(cells: MultiCalendarCell[], isRtl: boolean): MultiCalendarCell[] {
@@ -143,7 +101,7 @@ function buildMultiCalendarCardSvg(
   const rowGap = compact ? 3.5 : rows >= 6 ? 3 : 4;
   const rowH = compact ? 34 : rows >= 6 ? 32 : 39;
   const gridH = rows * (rowH + rowGap) - rowGap;
-  const hasFooter = !compact && Boolean(monthData.monthHolidaySummary);
+  const hasFooter = Boolean(monthData.monthHolidaySummary);
   const footerH = hasFooter ? 28 : 0;
   const totalH = gridStartY + gridH + footerH + (compact ? 8 : 10);
 
@@ -275,7 +233,7 @@ function buildMultiCalendarCardSvg(
   return toSvgDataUri(svg);
 }
 
-function buildDayTileSvg(cell: MultiCalendarCell, resolvedTheme: ResolvedTheme, accentHex: string, todayBg: string, todayText: string): string {
+function buildDayTileSvg(cell: MultiCalendarCell, resolvedTheme: ResolvedTheme, accentHex: string, todayBg: string, todayText: string, weekdayHeader?: string): string {
   const isClassic = resolvedTheme === "classic";
   const isLight = resolvedTheme === "light" || isClassic;
   const isOff = cell.isWeekend || cell.isHoliday;
@@ -295,14 +253,16 @@ function buildDayTileSvg(cell: MultiCalendarCell, resolvedTheme: ResolvedTheme, 
         ? isLight ? "#dc2626" : "#fca5a5"
         : isLight ? "#18181b" : "#f8fafc";
   const miniColor = isLight ? "#64748b" : "#94a3b8";
-  const holDot = cell.isCurrentMonth && cell.holidays.length > 0
-    ? `<circle cx="144" cy="16" r="5" fill="${cell.isHoliday ? "#ef4444" : "#f59e0b"}"/>`
+  const cardY = weekdayHeader ? 23 : 2;
+  const holDot = cell.holidays.length > 0
+    ? `<circle cx="144" cy="${cardY + 12}" r="4" fill="${cell.isHoliday ? "#ef4444" : "#f59e0b"}"/>`
     : "";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">
-  <rect x="2" y="2" width="156" height="86" rx="12" fill="${bg}" stroke="${border}" stroke-width="${cell.isToday ? "3" : "1.5"}"/>
+  ${weekdayHeader ? `<text x="80" y="18" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="${cell.isWeekend ? "#ef4444" : miniColor}">${escapeXml(weekdayHeader)}</text>` : ""}
+  <rect x="2" y="${cardY}" width="156" height="${88 - cardY}" rx="12" fill="${bg}" stroke="${border}" stroke-width="${cell.isToday ? "3" : "1.5"}"/>
   ${holDot}
-  <text x="80" y="50" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="${dayColor}">${escapeXml(cell.primaryDayFormatted)}</text>
+  <text x="80" y="${weekdayHeader ? 59 : 50}" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="${weekdayHeader ? 32 : 38}" font-weight="800" fill="${dayColor}">${escapeXml(cell.primaryDayFormatted)}</text>
   ${cell.secondaryDayFormatted ? `<text x="12" y="79" text-anchor="start" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="${miniColor}">${escapeXml(cell.secondaryDayFormatted)}</text>` : ""}
   ${cell.tertiaryDayFormatted ? `<text x="148" y="79" text-anchor="end" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="${miniColor}">${escapeXml(cell.tertiaryDayFormatted)}</text>` : ""}
 </svg>`;
@@ -354,7 +314,22 @@ export default function CalendarViewCommand() {
     defaultViewPref !== "remember" ? defaultViewPref : "table",
   );
   const [showSidebar, setShowSidebar] = useState<boolean>(false);
-  const [extraHolidays, setExtraHolidays] = useState<Record<string, HolidayEvent[]>>({});
+  const [selectedGridDate, setSelectedGridDate] = useState<string | null>(null);
+  const [manualHolidays, setManualHolidays] = useState<{ country: CountryCode; holidays: Record<string, HolidayEvent[]> } | null>(null);
+  const requestedYears = useMemo(() => {
+    const firstMonth = viewMode === "season" ? Math.floor((currentMonth - 1) / 3) * 3 + 1 : currentMonth;
+    const lastMonth = viewMode === "season" ? firstMonth + 2 : currentMonth;
+    const first = getCalendarMonthBounds(primaryCalendar, currentYear, firstMonth, hijriOffset);
+    const last = getCalendarMonthBounds(primaryCalendar, currentYear, lastMonth, hijriOffset);
+    const start = new Date(first.startDate.getTime() - 6 * 86400000);
+    const end = new Date(last.startDate.getTime() + (last.totalDays + 12) * 86400000);
+    return [...new Set([...rollingHolidayYears(), ...holidayYearsForWindow(start, end)])].sort();
+  }, [primaryCalendar, currentYear, currentMonth, hijriOffset, viewMode]);
+  const { holidays: syncedHolidays } = useHolidaySync(holidayCountry, enableOnlineSync, requestedYears);
+  const extraHolidays = useMemo(() => ({
+    ...syncedHolidays,
+    ...(manualHolidays?.country === holidayCountry ? manualHolidays.holidays : {}),
+  }), [syncedHolidays, manualHolidays, holidayCountry]);
 
   useEffect(() => {
     if (defaultViewPref !== "remember") {
@@ -371,16 +346,6 @@ export default function CalendarViewCommand() {
       mounted = false;
     };
   }, [defaultViewPref]);
-
-  useEffect(() => {
-    if (!enableOnlineSync || holidayCountry === "NONE") return;
-    const countryMeta = SUPPORTED_COUNTRIES.find((c) => c.code === holidayCountry);
-    if (!countryMeta?.supportsNager) return;
-    const approxGregYear = primaryCalendar === "gregorian" ? currentYear : new Date().getFullYear();
-    syncNagerHolidays(approxGregYear, holidayCountry)
-      .then((mapped) => setExtraHolidays(mapped))
-      .catch(() => {});
-  }, [enableOnlineSync, holidayCountry, primaryCalendar, currentYear]);
 
   const changeViewMode = (next: CalendarViewMode) => {
     setViewMode(next);
@@ -473,8 +438,7 @@ export default function CalendarViewCommand() {
   };
 
   const handleManualOnlineSync = async () => {
-    const countryMeta = SUPPORTED_COUNTRIES.find((c) => c.code === holidayCountry);
-    if (!countryMeta?.supportsNager) {
+    if (!supportsHolidaySync(holidayCountry)) {
       await showToast({
         style: Toast.Style.Animated,
         title: copy.offlineHolidaysActive,
@@ -483,13 +447,12 @@ export default function CalendarViewCommand() {
       return;
     }
     try {
-      const approxGregYear = primaryCalendar === "gregorian" ? currentYear : new Date().getFullYear();
-      const mapped = await syncNagerHolidays(approxGregYear, holidayCountry);
-      setExtraHolidays(mapped);
+      const { holidays, failedYears } = await syncHolidayYears(holidayCountry, requestedYears, true);
+      setManualHolidays({ country: holidayCountry, holidays });
       await showToast({
-        style: Toast.Style.Success,
-        title: copy.syncSuccess,
-        message: `${holidayCountry} • ${approxGregYear}`,
+        style: failedYears.length ? Toast.Style.Failure : Toast.Style.Success,
+        title: failedYears.length ? copy.syncFailed : copy.syncSuccess,
+        message: failedYears.length ? `${holidayCountry} • ${failedYears.join(", ")}` : `${holidayCountry} • ${requestedYears[0]}–${requestedYears[requestedYears.length - 1]}`,
       });
     } catch (err) {
       await showToast({
@@ -609,7 +572,14 @@ export default function CalendarViewCommand() {
   if (viewMode === "grid") {
     const orderedCells = arrangeWeeksForDisplay(monthData.gridCells, monthData.isRtl);
     const orderedHeaders = monthData.isRtl ? [...monthData.weekdayHeaders].reverse() : monthData.weekdayHeaders;
-    const headerBanner = orderedHeaders.map((h) => h.label).join("   •   ");
+    const dateId = (cell: MultiCalendarCell) => cell.fullDate.toISOString().slice(0, 10);
+    const selectedCell = orderedCells.find((cell) => dateId(cell) === selectedGridDate)
+      ?? monthData.days.find((cell) => cell.isToday) ?? monthData.days[0];
+    const selectedId = dateId(selectedCell);
+    const selectedTitle = `${selectedCell.weekdayLabel} ${selectedCell.primaryDayFormatted}`;
+    const selectedNavTitle = selectedCell.holidaySummary
+      ? `${selectedTitle} • ${selectedCell.holidaySummary}`
+      : `${monthData.monthName} ${monthData.yearFormatted} • ${selectedTitle}`;
 
     return (
       <Grid
@@ -617,10 +587,13 @@ export default function CalendarViewCommand() {
         aspectRatio="16/9"
         fit={Grid.Fit.Fill}
         inset={Grid.Inset.Zero}
-        navigationTitle={navTitle}
+        navigationTitle={selectedNavTitle}
+        filtering={false}
+        selectedItemId={selectedId}
+        onSelectionChange={setSelectedGridDate}
         searchBarAccessory={renderViewDropdown("grid")}
       >
-        <Grid.Section title={headerBanner} subtitle={monthData.monthHolidaySummary || `${monthData.monthName} ${monthData.yearFormatted}`}>
+        <Grid.Section title={`${monthData.monthName} ${monthData.yearFormatted}`}>
           {orderedCells.map((cell, idx) => {
             const tileUri = buildDayTileSvg(
               cell,
@@ -628,13 +601,15 @@ export default function CalendarViewCommand() {
               monthData.seasonPalette.accentHex,
               monthData.seasonPalette.todayBg,
               monthData.seasonPalette.todayText,
+              idx < 7 ? orderedHeaders[idx].label : undefined,
             );
             const summary = [cell.persianFormatted, cell.islamicFormatted, cell.gregorianFormatted].join("\n");
             return (
               <Grid.Item
-                key={`cell-${idx}`}
-                id={`cell-${idx}`}
-                content={{ source: tileUri }}
+                key={dateId(cell)}
+                id={dateId(cell)}
+                content={{ value: { source: tileUri }, tooltip: cell.holidaySummary || cell.weekdayLabel }}
+                title={dateId(cell) === selectedId ? cell.holidaySummary || undefined : undefined}
                 keywords={[cell.primaryDayFormatted, cell.weekdayLabel, cell.persianFormatted, cell.gregorianFormatted, cell.holidaySummary]}
                 actions={
                   <ActionPanel>

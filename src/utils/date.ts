@@ -933,8 +933,8 @@ export function getSeasonInfo(month: number, day = 1, year = 1405): SeasonInfo {
 
 export function getCalendarLabel(cal: CalendarSystem, language: AppLanguage): string {
   const map: Record<CalendarSystem, Record<AppLanguage, string>> = {
-    persian: { fa: "خورشیدی", ar: "الهجري الشمسي", en: "Solar Hijri" },
-    islamic: { fa: "قمری", ar: "الهجري القمري", en: "Lunar Hijri" },
+    persian: { fa: "هجری شمسی", ar: "الهجري الشمسي", en: "Persian (Solar Hijri)" },
+    islamic: { fa: "هجری قمری", ar: "الهجري القمري", en: "Islamic (Lunar Hijri)" },
     gregorian: { fa: "میلادی", ar: "الميلادي", en: "Gregorian" },
   };
   return map[cal][language];
@@ -1127,7 +1127,7 @@ function getIslamicMonthStartAndLength(
   return { startDate: probe, totalDays };
 }
 
-function getCalendarMonthBounds(
+export function getCalendarMonthBounds(
   cal: CalendarSystem,
   year: number,
   month: number,

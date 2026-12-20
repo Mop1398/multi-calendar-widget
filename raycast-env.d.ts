@@ -28,7 +28,7 @@ type ExtensionPreferences = {
   "hijriOffset": "-2" | "-1" | "0" | "1" | "2",
   /** Holiday Calendar Country - Built-in offline holidays in native language for Iran, Arab states, US, and UK. */
   "holidayCountry": "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "NONE",
-  /** Online Holiday Sync - When enabled, Gregorian public holidays for supported countries are cached locally via Nager.Date API v3. */
+  /** Online Holiday Sync - Cache public holidays for supported countries from two years before through four years after the current year, with offline fallback. */
   "enableOnlineHolidaySync": boolean,
   /** Default Calendar View - Remember your last active view in LocalStorage or force a fixed starting view. */
   "defaultCalendarView": "remember" | "table" | "season" | "grid" | "split" | "list",
@@ -49,8 +49,10 @@ declare namespace Preferences {
 declare namespace Preferences {
   namespace Widgets {
     export type TodayDate = ExtensionPreferences & {
-  /** Widget Face - Choose between Rows, Stats, 4-Day SVG Tiles, Status, Big Hero Day, or 7-Day Week Ribbon. */
+  /** Widget Face - Choose between Rows, Stats Ring, 4-Day Tiles, Large Status, Big Hero Day, or 7-Day Week. */
   "widgetFace": "rows" | "stats" | "tiles" | "status" | "hero" | "week",
+  /** Widget Numerals - Use one numeral style for all calendars and dates in the widget. */
+  "widgetNumeralStyle": "inherit" | "auto" | "latin" | "persian" | "arabic",
   /** Widget Primary Calendar - Inherit the extension primary calendar or override it just for the widget. */
   "widgetPrimaryCalendar": "inherit" | "persian" | "islamic" | "gregorian",
   /** Widget Secondary Calendar - Inherit the extension secondary calendar, override it, or hide it in the widget. */

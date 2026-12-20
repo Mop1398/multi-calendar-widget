@@ -34,6 +34,7 @@ import {
   resolveEffectiveTheme,
   toSvgDataUri,
 } from "./utils/date";
+import { holidayYearsForWindow, useHolidaySync } from "./utils/holiday-cache";
 
 type TodayViewMode = "list" | "cards";
 type TodayViewPref = "remember" | TodayViewMode;
@@ -49,6 +50,7 @@ interface Preferences {
   tertiaryCalendar?: CalendarSlot;
   weekendDays?: WeekendPreset;
   holidayCountry?: CountryCode;
+  enableOnlineHolidaySync?: boolean;
   hijriOffset?: string;
   defaultTodayView?: TodayViewPref;
 }
@@ -179,6 +181,7 @@ export default function Command() {
     const d = new Date();
     return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0));
   });
+  const { holidays: extraHolidays } = useHolidaySync(holidayCountry, Boolean(prefs.enableOnlineHolidaySync), holidayYearsForWindow(now));
 
   useEffect(() => {
     if (defaultViewPref !== "remember") {
@@ -217,8 +220,8 @@ export default function Command() {
   );
 
   const todayHolidays = useMemo(
-    () => getHolidaysForMultiDate(now, holidayCountry, hijriOffset),
-    [now, holidayCountry, hijriOffset],
+    () => getHolidaysForMultiDate(now, holidayCountry, hijriOffset, extraHolidays),
+    [now, holidayCountry, hijriOffset, extraHolidays],
   );
   const isOff = todayHolidays.some((h) => h.isHoliday) || isWeekendJsDay(now.getUTCDay(), weekendDays);
   const holidayLine = todayHolidays.map((h) => h.title).join(" · ");
