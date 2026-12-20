@@ -1,0 +1,70 @@
+/// <reference types="@raycast/api">
+
+/* 🚧 🚧 🚧
+ * This file is auto-generated from the extension's manifest.
+ * Do not modify manually. Instead, update the `package.json` file.
+ * 🚧 🚧 🚧 */
+
+/* eslint-disable @typescript-eslint/ban-types */
+
+type ExtensionPreferences = {
+  /** Language - Select interface language, month names, weekday headers, and directional layout. */
+  "language": "en" | "fa" | "ar",
+  /** Primary Numerals - Customize digits for the primary calendar. Secondary and tertiary calendars stay localized to the chosen language. */
+  "numeralStyle": "auto" | "latin" | "persian" | "arabic",
+  /** Visual Theme - Auto-match Raycast appearance, use Classic Seasonal Warm Cream palettes, or force Dark / Light. */
+  "theme": "auto" | "classic" | "dark" | "light",
+  /** Primary Calendar - Main calendar shown first in widgets and as the large center number in monthly calendar cells. */
+  "primaryCalendar": "persian" | "islamic" | "gregorian",
+  /** Secondary Calendar - Second calendar shown in widgets and bottom-left cell corner (choose None to hide). */
+  "secondaryCalendar": "gregorian" | "islamic" | "persian" | "none",
+  /** Tertiary Calendar - Third calendar shown in widgets and bottom-right cell corner (choose None to hide). */
+  "tertiaryCalendar": "islamic" | "gregorian" | "persian" | "none",
+  /** First Day of Week - Choose which weekday starts the 7-column calendar table and Week Ribbon widget. */
+  "firstDayOfWeek": "saturday" | "sunday" | "monday" | "friday",
+  /** Weekend Days - Choose which days are highlighted as weekly days off across commands and widgets. */
+  "weekendDays": "fri" | "thu-fri" | "fri-sat" | "sat-sun" | "sun" | "none",
+  /** Hijri Moon Sighting Offset - Adjust Lunar Hijri dates by +/- days based on regional moon sighting. */
+  "hijriOffset": "-2" | "-1" | "0" | "1" | "2",
+  /** Holiday Calendar Country - Built-in offline holidays in native language for Iran, Arab states, US, and UK. */
+  "holidayCountry": "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "NONE",
+  /** Online Holiday Sync - When enabled, Gregorian public holidays for supported countries are cached locally via Nager.Date API v3. */
+  "enableOnlineHolidaySync": boolean,
+  /** Default Calendar View - Remember your last active view in LocalStorage or force a fixed starting view. */
+  "defaultCalendarView": "remember" | "table" | "season" | "grid" | "split" | "list",
+  /** Default Today Command View - Remember your last view in Show Today's Date or force List / Cards. */
+  "defaultTodayView": "remember" | "list" | "cards"
+}
+
+/** Preferences accessible in all the extension's commands */
+declare type Preferences = ExtensionPreferences
+
+declare namespace Preferences {
+  /** Preferences accessible in the `current-date` command */
+  export type CurrentDate = ExtensionPreferences & {}
+  /** Preferences accessible in the `calendar-view` command */
+  export type CalendarView = ExtensionPreferences & {}
+}
+
+declare namespace Preferences {
+  namespace Widgets {
+    export type TodayDate = ExtensionPreferences & {
+  /** Widget Face - Choose between Rows, Stats, 4-Day SVG Tiles, Status, Big Hero Day, or 7-Day Week Ribbon. */
+  "widgetFace": "rows" | "stats" | "tiles" | "status" | "hero" | "week",
+  /** Widget Primary Calendar - Inherit the extension primary calendar or override it just for the widget. */
+  "widgetPrimaryCalendar": "inherit" | "persian" | "islamic" | "gregorian",
+  /** Widget Secondary Calendar - Inherit the extension secondary calendar, override it, or hide it in the widget. */
+  "widgetSecondaryCalendar": "inherit" | "gregorian" | "islamic" | "persian" | "none",
+  /** Widget Tertiary Calendar - Inherit the extension tertiary calendar, override it, or hide it in the widget. */
+  "widgetTertiaryCalendar": "inherit" | "islamic" | "gregorian" | "persian" | "none"
+}
+  }
+}
+
+declare namespace Arguments {
+  /** Arguments passed to the `current-date` command */
+  export type CurrentDate = {}
+  /** Arguments passed to the `calendar-view` command */
+  export type CalendarView = {}
+}
+
