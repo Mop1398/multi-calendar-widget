@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "persian-hijri-date",
+  "name": "multi-calendar-widget",
   "title": "Multi-Calendar Widget",
   "description": "View Persian (Jalali), Islamic (Hijri), and Gregorian dates and holidays in customizable widgets and calendars (alpha preview).",
   "icon": "command-icon.png",
