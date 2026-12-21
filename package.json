@@ -21,8 +21,8 @@
     },
     {
       "name": "calendar-view",
-      "title": "Persian & Hijri Calendar",
-      "subtitle": "Month, Quarter, Grid & Split-Pane",
+      "title": "View Calendar",
+      "subtitle": "Persian, Hijri & Gregorian",
       "description": "View compact Auto/Seasonal/Light/Dark monthly cards, 3-month quarters, 7-column grids, and live holiday split-pane lists.",
       "mode": "view"
     }
@@ -40,15 +40,15 @@
           "type": "dropdown",
           "required": false,
           "title": "Widget Face",
-          "description": "Choose between Rows, Stats Ring, 4-Day Tiles, Large Status, Big Hero Day, or 7-Day Week.",
-          "default": "rows",
+          "description": "Choose between Status, Big Hero Day, Stats Ring, 4-Day Tiles, Multi-Calendar, or 7-Day Week.",
+          "default": "status",
           "data": [
-            { "title": "Rows (Clean 1-3 Lines)", "value": "rows" },
-            { "title": "Stats Ring (Numeric + Weekday)", "value": "stats" },
-            { "title": "Tiles (Today + 3 Days)", "value": "tiles" },
             { "title": "Status (Large Date)", "value": "status" },
             { "title": "Big Hero Day (Large Day Number)", "value": "hero" },
-            { "title": "7-Day Week (Calendar Rows)", "value": "week" }
+            { "title": "Stats Ring (Numeric + Weekday)", "value": "stats" },
+            { "title": "4-Day Tiles (Large Day Numbers)", "value": "tiles" },
+            { "title": "Multi-Calendar (Compact Dates)", "value": "rows" },
+            { "title": "7-Day Week", "value": "week" }
           ]
         },
         {
@@ -267,7 +267,7 @@
       "type": "checkbox",
       "required": false,
       "title": "Online Holiday Sync",
-      "label": "Allow optional Nager holiday sync (EG, US, GB)",
+      "label": "Allow optional holiday sync (EG, IQ, US, GB)",
       "description": "Cache public holidays for supported countries from two years before through four years after the current year, with offline fallback.",
       "default": false
     },

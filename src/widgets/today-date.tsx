@@ -73,7 +73,7 @@ export default function TodayDateWidget() {
   const weekendDays = prefs.weekendDays || "fri";
   const holidayCountry = prefs.holidayCountry || "IR";
   const hijriOffset = parseInt(prefs.hijriOffset || "0", 10) || 0;
-  const widgetFace = prefs.widgetFace || "rows";
+  const widgetFace = prefs.widgetFace || "status";
   const activeCalendars = getOrderedActiveCalendars(primaryCalendar, secondaryCalendar, tertiaryCalendar);
   const copy = getUiStrings(language);
   const now = new Date();
@@ -107,6 +107,8 @@ export default function TodayDateWidget() {
 
   const today = getDay(todayUtc);
   const primaryEntry = today.main;
+  const dayTooltip = (day: ReturnType<typeof getDay>) =>
+    [day.isToday ? copy.today : "", ...day.entries.map((entry) => entry.fullFormatted), day.note].filter(Boolean).join(" · ");
   const openCalendar = () => launchCommand({ name: "calendar-view", type: LaunchType.UserInitiated });
   const sharedActions = (
     <ActionPanel>
@@ -134,8 +136,8 @@ export default function TodayDateWidget() {
         <Widget.Stats.Item
           id="status-today"
           value={numeric(primaryEntry.numericFormatted)}
-          title={directional([primaryEntry.weekday, today.extras, today.note].filter(Boolean).join(" · "))}
-          tooltip={today.note || primaryEntry.fullFormatted}
+          title={directional([primaryEntry.weekdayDayMonth, today.note, today.extras].filter(Boolean).join(" · "))}
+          tooltip={dayTooltip(today)}
           actions={entryActions(primaryEntry, today.copyText, today.holidayText)}
         />
       </Widget.Stats>
@@ -145,15 +147,15 @@ export default function TodayDateWidget() {
   if (widgetFace === "stats") {
     return (
       <Widget.Stats isLoading={isLoadingHolidays} actions={sharedActions}>
-        {today.entries.map((entry) => (
+        {today.entries.map((entry, index) => (
           <Widget.Stats.Item
             key={entry.calendar}
             id={`stat-${entry.calendar}`}
-            title={directional(entry.weekdayDayMonth)}
+            title={directional([entry.weekdayDayMonth, index === 0 ? today.holidayText : ""].filter(Boolean).join(" · "))}
             value={numeric(entry.numericFormatted)}
             fraction={entry.dayOfYearFraction}
             color={today.isOff ? Color.Red : undefined}
-            tooltip={today.note || entry.fullFormatted}
+            tooltip={dayTooltip(today)}
             actions={entryActions(entry, today.copyText, today.holidayText)}
           />
         ))}
@@ -182,22 +184,19 @@ export default function TodayDateWidget() {
     );
   }
 
-  // Tile titles are large native text; subtitles and accessories remain visible at every width.
+  // Stats reserve a prominent value for each day, avoiding cropped tile accessories.
   if (widgetFace === "tiles") {
     const days = Array.from({ length: 4 }, (_, index) => getDay(new Date(todayUtc.getTime() + index * 86400000)));
     return (
-      <Widget.List layout={Widget.List.Layout.Tiles} isLoading={isLoadingHolidays} actions={sharedActions}>
+      <Widget.Stats isLoading={isLoadingHolidays} actions={sharedActions}>
         {days.map((day) => (
-          <Widget.List.Item key={day.id} id={day.id}
-            title={directional(`${day.main.dayFormatted} ${day.main.monthName}`)}
-            subtitle={{ value: day.isToday ? copy.today : day.main.weekday, color: day.isOff ? Color.Red : day.isToday ? Color.Green : undefined }}
-            accessories={[
-              ...(day.extras ? [{ text: directional(day.extras) }] : []),
-              ...(day.note ? [{ text: { value: directional(day.note), color: day.isOff ? Color.Red : Color.Orange }, tooltip: day.note }] : []),
-            ]}
+          <Widget.Stats.Item key={day.id} id={day.id}
+            value={day.main.dayFormatted}
+            title={directional(`${day.isToday ? copy.today : language === "en" ? day.main.weekday.slice(0, 3) : day.main.weekday} · ${day.main.monthName}${day.note ? " · •" : ""}`)}
+            tooltip={dayTooltip(day)}
             actions={entryActions(day.main, day.copyText, day.holidayText)} />
         ))}
-      </Widget.List>
+      </Widget.Stats>
     );
   }
 
@@ -209,9 +208,12 @@ export default function TodayDateWidget() {
     return (
       <Widget.List layout={Widget.List.Layout.Rows} isLoading={isLoadingHolidays} actions={sharedActions}>
         {weekDays.map((day) => (
-          <Widget.List.Item key={day.id} id={day.id} title={directional(day.main.weekdayDayMonth)}
-            subtitle={day.extras ? directional(day.extras) : undefined}
-            accessories={day.note || day.isToday ? [{ text: { value: directional(day.note || copy.today), color: day.isOff ? Color.Red : day.isToday ? Color.Green : Color.Orange }, tooltip: day.note || copy.today }] : undefined}
+          <Widget.List.Item key={day.id} id={day.id}
+            title={directional(day.isToday ? `${copy.today} · ${day.main.dayFormatted} ${day.main.monthName}` : day.main.weekdayDayMonth)}
+            accessories={[{
+              text: { value: day.isToday ? "●" : day.note ? (day.isOff ? "●" : "◆") : day.entries.slice(1).map((entry) => entry.dayFormatted).join(" · ") || numeric(day.main.numericFormatted), color: day.isToday ? Color.Green : day.isOff ? Color.Red : day.note ? Color.Orange : undefined },
+              tooltip: dayTooltip(day),
+            }]}
             actions={entryActions(day.main, day.copyText, day.holidayText)} />
         ))}
       </Widget.List>

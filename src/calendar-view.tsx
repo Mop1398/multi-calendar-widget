@@ -71,6 +71,53 @@ function arrangeWeeksForDisplay(cells: MultiCalendarCell[], isRtl: boolean): Mul
   return ordered;
 }
 
+function monthEventLines(month: MultiCalendarMonthData, compact: boolean) {
+  const grouped = new Map<string, { title: string; isHoliday: boolean; days: number[] }>();
+  for (const day of month.days) {
+    for (const event of day.holidays) {
+      const key = `${event.isHoliday}:${event.title}`;
+      const group = grouped.get(key) ?? { title: event.title, isHoliday: event.isHoliday, days: [] };
+      if (!group.days.includes(day.primaryDay)) group.days.push(day.primaryDay);
+      grouped.set(key, group);
+    }
+  }
+  const digits = (day: number) => formatDigitsWithStyle(day, month.numeralStyle, month.language);
+  const entries = [...grouped.values()].map(({ title, isHoliday, days }) => {
+    const consecutive = days.every((day, index) => day === days[0] + index);
+    const dates = days.length > 1 && consecutive
+      ? `${digits(days[0])}–${digits(days[days.length - 1])}` : days.map(digits).join("،");
+    const full = `${dates} ${title}`;
+    return { text: full.length > 64 ? `${full.slice(0, 63)}…` : full, isHoliday };
+  });
+  type Entry = (typeof entries)[number];
+  const wrap = (items: Entry[]): Entry[][] => {
+    const lines: Entry[][] = [];
+    let line: Entry[] = [];
+    let width = 0;
+    for (const entry of items) {
+      if (line.length && width + entry.text.length + 3 > 78) {
+        lines.push(line);
+        line = [];
+        width = 0;
+      }
+      line.push(entry);
+      width += entry.text.length + 3;
+    }
+    if (line.length) lines.push(line);
+    return lines;
+  };
+  const holidayLines = wrap(entries.filter((entry) => entry.isHoliday));
+  const observanceLines = wrap(entries.filter((entry) => !entry.isHoliday));
+  const visibleObservances = observanceLines.slice(0, compact ? 1 : 2);
+  const hiddenCount = observanceLines.slice(visibleObservances.length).flat().length;
+  if (hiddenCount) {
+    const more = month.language === "fa" ? "مناسبت دیگر" : month.language === "ar" ? "مناسبات أخرى" : "more events";
+    visibleObservances.push([{ text: `+${digits(hiddenCount)} ${more}`, isHoliday: false }]);
+  }
+  // Every official holiday gets space; additional observances remain available in the day grid/list.
+  return [...holidayLines, ...visibleObservances];
+}
+
 function buildMultiCalendarCardSvg(
   monthData: MultiCalendarMonthData,
   resolvedTheme: ResolvedTheme,
@@ -101,8 +148,8 @@ function buildMultiCalendarCardSvg(
   const rowGap = compact ? 3.5 : rows >= 6 ? 3 : 4;
   const rowH = compact ? 34 : rows >= 6 ? 32 : 39;
   const gridH = rows * (rowH + rowGap) - rowGap;
-  const hasFooter = Boolean(monthData.monthHolidaySummary);
-  const footerH = hasFooter ? 28 : 0;
+  const eventLines = monthEventLines(monthData, compact);
+  const footerH = eventLines.length ? eventLines.length * 15 + 10 : 0;
   const totalH = gridStartY + gridH + footerH + (compact ? 8 : 10);
 
   const surfaceBg = isClassic ? sp.cardBg : isLight ? "#fcfbf7" : "#12151f";
@@ -180,12 +227,14 @@ function buildMultiCalendarCardSvg(
         strokeW = "2.5";
         dayColor = isClassic ? sp.todayText : isLight ? "#047857" : "#6ee7b7";
         miniColor = isClassic ? sp.subText : isLight ? "#059669" : "#34d399";
-      } else if (isOff) {
+      } else if (c.isHoliday) {
         fill = isLight ? "#fff1f1" : "#2b161e";
         stroke = isLight ? "#ef4444" : "#dc2626";
         strokeW = "1.4";
         dayColor = isLight ? "#dc2626" : "#fca5a5";
         miniColor = isLight ? "#ef4444" : "#f87171";
+      } else if (c.isWeekend) {
+        dayColor = isLight ? "#dc2626" : "#fca5a5";
       }
 
       const hasCorners = Boolean(c.secondaryDayFormatted || c.tertiaryDayFormatted);
@@ -214,14 +263,10 @@ function buildMultiCalendarCardSvg(
     .join("");
 
   const footerY = gridStartY + gridH + 5;
-  const clipFooter =
-    monthData.monthHolidaySummary.length > 74
-      ? monthData.monthHolidaySummary.slice(0, 73) + "…"
-      : monthData.monthHolidaySummary;
-  const footerSvg = hasFooter
-    ? `<rect x="${padX}" y="${footerY}" width="${gridW}" height="21" rx="6" fill="${isLight ? "#fff1f2" : "#26141b"}" stroke="#ef4444" stroke-opacity="0.35" stroke-width="1"/>
-       <text x="${centerX}" y="${footerY + 14.5}" text-anchor="middle" ${titleDir} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="${isLight ? "#be123c" : "#fda4af"}">${escapeXml(clipFooter)}</text>`
-    : "";
+  const footerSvg = eventLines.map((line, index) => {
+    const spans = line.map((entry) => `<tspan fill="${entry.isHoliday ? (isLight ? "#b91c1c" : "#fca5a5") : titleColor}">${escapeXml(entry.text)}</tspan>`).join(`<tspan fill="${subColor}"> · </tspan>`);
+    return `<text x="${centerX}" y="${footerY + 12 + index * 15}" text-anchor="middle" ${titleDir} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600">${spans}</text>`;
+  }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
   <rect x="1" y="${topCardY}" width="${totalW - 2}" height="${totalH - topCardY - 1}" rx="16" fill="${surfaceBg}" stroke="${cardBorder}" stroke-width="${cardBorderW}"/>
@@ -241,10 +286,10 @@ function buildDayTileSvg(cell: MultiCalendarCell, resolvedTheme: ResolvedTheme, 
     ? isLight ? "#f4f2ea" : "#141925"
     : cell.isToday
       ? isClassic ? todayBg : isLight ? "#ecfdf5" : "#073528"
-      : isOff
+      : cell.isHoliday
         ? isLight ? "#fff1f1" : "#2b161e"
         : isLight ? "#ffffff" : "#1a2030";
-  const border = cell.isToday ? (cell.isHoliday ? "#ef4444" : isClassic ? accentHex : "#10b981") : isOff ? "#ef4444" : isLight ? "#dfd8ca" : "#2b344c";
+  const border = cell.isToday ? (cell.isHoliday ? "#ef4444" : isClassic ? accentHex : "#10b981") : cell.isHoliday ? "#ef4444" : isLight ? "#dfd8ca" : "#2b344c";
   const dayColor = !cell.isCurrentMonth
     ? isLight ? "#a1a1aa" : "#475569"
     : cell.isToday

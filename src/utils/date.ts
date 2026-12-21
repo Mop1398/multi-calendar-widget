@@ -1,3 +1,5 @@
+import iranHolidayData from "./iran-holidays.json";
+
 export type FirstDayOfWeek = "saturday" | "sunday" | "monday" | "friday";
 export type WeekendPreset = "fri" | "thu-fri" | "fri-sat" | "sat-sun" | "sun" | "none";
 export type CalendarSystem = "persian" | "islamic" | "gregorian";
@@ -142,7 +144,7 @@ export const SUPPORTED_COUNTRIES: Array<{
   { code: "IR", name: "ایران", englishName: "Iran", arabicName: "إيران", defaultWeekend: "fri", supportsNager: false },
   { code: "SA", name: "عربستان سعودی", englishName: "Saudi Arabia", arabicName: "السعودية", defaultWeekend: "fri-sat", supportsNager: false },
   { code: "EG", name: "مصر", englishName: "Egypt", arabicName: "مصر", defaultWeekend: "fri-sat", supportsNager: true },
-  { code: "IQ", name: "عراق", englishName: "Iraq", arabicName: "العراق", defaultWeekend: "fri-sat", supportsNager: false },
+  { code: "IQ", name: "عراق", englishName: "Iraq", arabicName: "العراق", defaultWeekend: "fri-sat", supportsNager: true },
   { code: "JO", name: "اردن", englishName: "Jordan", arabicName: "الأردن", defaultWeekend: "fri-sat", supportsNager: false },
   { code: "AE", name: "امارات", englishName: "UAE", arabicName: "الإمارات", defaultWeekend: "sat-sun", supportsNager: false },
   { code: "QA", name: "قطر", englishName: "Qatar", arabicName: "قطر", defaultWeekend: "fri-sat", supportsNager: false },
@@ -878,6 +880,27 @@ export function getGregorianDate(date: Date): GregorianDateInfo {
   };
 }
 
+const iranAnnualYears: Readonly<Record<string, { holidaysComplete: boolean; events: { date: string; title: string; isHoliday: boolean; isLunar: boolean }[] }>> = iranHolidayData.years;
+const iranAnnualEvents = new Map<string, HolidayEvent[]>();
+for (const year of Object.values(iranAnnualYears)) {
+  for (const event of year.events) {
+    const records = iranAnnualEvents.get(event.date) ?? [];
+    records.push({ title: event.title, isHoliday: event.isHoliday, country: "IR", calendar: event.isLunar ? "islamic" : "persian" });
+    iranAnnualEvents.set(event.date, records);
+  }
+}
+
+function persianDateKey(date: ReturnType<typeof getPersianDate>): string {
+  return `${date.yearNumber}-${String(date.monthNumber).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
+}
+
+function sameIranianEvent(first: string, second: string): boolean {
+  const normalize = (title: string) => title.replace(/[\u200c\s]/g, "").replace(/جشن|حضرت/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک");
+  const a = normalize(first);
+  const b = normalize(second);
+  return a === b || (Math.min(a.length, b.length) >= 5 && (a.includes(b) || b.includes(a)));
+}
+
 export function getHolidaysForMultiDate(
   date: Date,
   country: CountryCode,
@@ -893,9 +916,28 @@ export function getHolidaysForMultiDate(
 
   const events: HolidayEvent[] = [];
   const pKey = `${p.monthNumber}-${parseInt(p.day, 10) || 1}`;
-  if (IRAN_SOLAR_HOLIDAYS[pKey]) events.push(...IRAN_SOLAR_HOLIDAYS[pKey]);
   const iKey = `${i.monthNumber}-${parseInt(i.day, 10) || 1}`;
-  if (ISLAMIC_HOLIDAYS[iKey]) events.push(...ISLAMIC_HOLIDAYS[iKey]);
+  if (country === "IR") {
+    const shifted = hijriOffset === 0 ? p : getPersianDate(new Date(date.getTime() + hijriOffset * 86400000), false);
+    const solarAnnual = iranAnnualEvents.get(persianDateKey(p)) ?? [];
+    const lunarAnnual = iranAnnualEvents.get(persianDateKey(shifted)) ?? [];
+    events.push(...solarAnnual.filter((event) => event.calendar !== "islamic"));
+    events.push(...lunarAnnual.filter((event) => event.calendar === "islamic"));
+
+    const solarFallback = IRAN_SOLAR_HOLIDAYS[pKey] ?? [];
+    const lunarFallback = (ISLAMIC_HOLIDAYS[iKey] ?? []).filter((event) => event.country === "IR");
+    const addFallback = (fallback: HolidayEvent[], officialYear: boolean) => {
+      for (const event of fallback) {
+        if (officialYear && event.isHoliday) continue;
+        if (!events.some((existing) => sameIranianEvent(existing.title, event.title))) events.push(event);
+      }
+    };
+    addFallback(solarFallback, Boolean(iranAnnualYears[p.yearNumber]?.holidaysComplete));
+    addFallback(lunarFallback, Boolean(iranAnnualYears[shifted.yearNumber]?.holidaysComplete));
+  } else {
+    if (IRAN_SOLAR_HOLIDAYS[pKey]) events.push(...IRAN_SOLAR_HOLIDAYS[pKey]);
+    if (ISLAMIC_HOLIDAYS[iKey]) events.push(...ISLAMIC_HOLIDAYS[iKey]);
+  }
   const gKey = `${gMonth}-${gDay}`;
   if (GREGORIAN_HOLIDAYS[gKey]) events.push(...GREGORIAN_HOLIDAYS[gKey]);
 

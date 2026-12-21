@@ -49,8 +49,8 @@ declare namespace Preferences {
 declare namespace Preferences {
   namespace Widgets {
     export type TodayDate = ExtensionPreferences & {
-  /** Widget Face - Choose between Rows, Stats Ring, 4-Day Tiles, Large Status, Big Hero Day, or 7-Day Week. */
-  "widgetFace": "rows" | "stats" | "tiles" | "status" | "hero" | "week",
+  /** Widget Face - Choose between Status, Big Hero Day, Stats Ring, 4-Day Tiles, Multi-Calendar, or 7-Day Week. */
+  "widgetFace": "status" | "hero" | "stats" | "tiles" | "rows" | "week",
   /** Widget Numerals - Use one numeral style for all calendars and dates in the widget. */
   "widgetNumeralStyle": "inherit" | "auto" | "latin" | "persian" | "arabic",
   /** Widget Primary Calendar - Inherit the extension primary calendar or override it just for the widget. */
