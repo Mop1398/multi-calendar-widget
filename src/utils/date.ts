@@ -1,7 +1,8 @@
 import iranHolidayData from "./iran-holidays.json";
 
 export type FirstDayOfWeek = "saturday" | "sunday" | "monday" | "friday";
-export type WeekendPreset = "fri" | "thu-fri" | "fri-sat" | "sat-sun" | "sun" | "none";
+export type WeekendPreset =
+  "fri" | "thu-fri" | "fri-sat" | "sat-sun" | "sun" | "none";
 export type CalendarSystem = "persian" | "islamic" | "gregorian";
 export type CalendarSlot = CalendarSystem | "none";
 export type AppLanguage = "en" | "fa" | "ar";
@@ -9,7 +10,8 @@ export type NumeralStyle = "auto" | "latin" | "persian" | "arabic";
 export type AppTheme = "auto" | "classic" | "light" | "dark";
 export type ResolvedTheme = "classic" | "light" | "dark";
 export type SeasonKey = "spring" | "summer" | "autumn" | "winter";
-export type CountryCode = "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "NONE";
+export type CountryCode =
+  "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "NONE";
 
 export interface HolidayEvent {
   title: string;
@@ -125,7 +127,12 @@ export interface MultiCalendarMonthData {
   tertiarySpan: string;
   seasonKey: SeasonKey;
   seasonPalette: SeasonalPalette;
-  weekdayHeaders: Array<{ key: string; label: string; shortLabel: string; jsDay: number }>;
+  weekdayHeaders: Array<{
+    key: string;
+    label: string;
+    shortLabel: string;
+    jsDay: number;
+  }>;
   days: MultiCalendarCell[];
   gridCells: MultiCalendarCell[];
   monthHolidaysCount: number;
@@ -141,164 +148,860 @@ export const SUPPORTED_COUNTRIES: Array<{
   defaultWeekend: WeekendPreset;
   supportsNager: boolean;
 }> = [
-  { code: "IR", name: "ایران", englishName: "Iran", arabicName: "إيران", defaultWeekend: "fri", supportsNager: false },
-  { code: "SA", name: "عربستان سعودی", englishName: "Saudi Arabia", arabicName: "السعودية", defaultWeekend: "fri-sat", supportsNager: false },
-  { code: "EG", name: "مصر", englishName: "Egypt", arabicName: "مصر", defaultWeekend: "fri-sat", supportsNager: true },
-  { code: "IQ", name: "عراق", englishName: "Iraq", arabicName: "العراق", defaultWeekend: "fri-sat", supportsNager: true },
-  { code: "JO", name: "اردن", englishName: "Jordan", arabicName: "الأردن", defaultWeekend: "fri-sat", supportsNager: false },
-  { code: "AE", name: "امارات", englishName: "UAE", arabicName: "الإمارات", defaultWeekend: "sat-sun", supportsNager: false },
-  { code: "QA", name: "قطر", englishName: "Qatar", arabicName: "قطر", defaultWeekend: "fri-sat", supportsNager: false },
-  { code: "KW", name: "کویت", englishName: "Kuwait", arabicName: "الكويت", defaultWeekend: "fri-sat", supportsNager: false },
-  { code: "US", name: "آمریکا", englishName: "United States", arabicName: "الولايات المتحدة", defaultWeekend: "sat-sun", supportsNager: true },
-  { code: "GB", name: "بریتانیا", englishName: "United Kingdom", arabicName: "المملكة المتحدة", defaultWeekend: "sat-sun", supportsNager: true },
-  { code: "NONE", name: "بدون تعطیلات", englishName: "None", arabicName: "بدون عطلات", defaultWeekend: "fri", supportsNager: false },
+  {
+    code: "IR",
+    name: "ایران",
+    englishName: "Iran",
+    arabicName: "إيران",
+    defaultWeekend: "fri",
+    supportsNager: false,
+  },
+  {
+    code: "SA",
+    name: "عربستان سعودی",
+    englishName: "Saudi Arabia",
+    arabicName: "السعودية",
+    defaultWeekend: "fri-sat",
+    supportsNager: false,
+  },
+  {
+    code: "EG",
+    name: "مصر",
+    englishName: "Egypt",
+    arabicName: "مصر",
+    defaultWeekend: "fri-sat",
+    supportsNager: true,
+  },
+  {
+    code: "IQ",
+    name: "عراق",
+    englishName: "Iraq",
+    arabicName: "العراق",
+    defaultWeekend: "fri-sat",
+    supportsNager: true,
+  },
+  {
+    code: "JO",
+    name: "اردن",
+    englishName: "Jordan",
+    arabicName: "الأردن",
+    defaultWeekend: "fri-sat",
+    supportsNager: false,
+  },
+  {
+    code: "AE",
+    name: "امارات",
+    englishName: "UAE",
+    arabicName: "الإمارات",
+    defaultWeekend: "sat-sun",
+    supportsNager: false,
+  },
+  {
+    code: "QA",
+    name: "قطر",
+    englishName: "Qatar",
+    arabicName: "قطر",
+    defaultWeekend: "fri-sat",
+    supportsNager: false,
+  },
+  {
+    code: "KW",
+    name: "کویت",
+    englishName: "Kuwait",
+    arabicName: "الكويت",
+    defaultWeekend: "fri-sat",
+    supportsNager: false,
+  },
+  {
+    code: "US",
+    name: "آمریکا",
+    englishName: "United States",
+    arabicName: "الولايات المتحدة",
+    defaultWeekend: "sat-sun",
+    supportsNager: true,
+  },
+  {
+    code: "GB",
+    name: "بریتانیا",
+    englishName: "United Kingdom",
+    arabicName: "المملكة المتحدة",
+    defaultWeekend: "sat-sun",
+    supportsNager: true,
+  },
+  {
+    code: "NONE",
+    name: "بدون تعطیلات",
+    englishName: "None",
+    arabicName: "بدون عطلات",
+    defaultWeekend: "fri",
+    supportsNager: false,
+  },
 ];
 
 export const IRAN_SOLAR_HOLIDAYS: Record<string, HolidayEvent[]> = {
-  "1-1": [{ title: "جشن نوروز", isHoliday: true, country: "IR", calendar: "persian" }],
-  "1-2": [{ title: "عید نوروز (روز دوم)", isHoliday: true, country: "IR", calendar: "persian" }],
-  "1-3": [{ title: "عید نوروز (روز سوم)", isHoliday: true, country: "IR", calendar: "persian" }],
-  "1-4": [{ title: "عید نوروز (روز چهارم)", isHoliday: true, country: "IR", calendar: "persian" }],
-  "1-12": [{ title: "روز جمهوری اسلامی", isHoliday: true, country: "IR", calendar: "persian" }],
-  "1-13": [{ title: "روز طبیعت (سیزده‌بدر)", isHoliday: true, country: "IR", calendar: "persian" }],
-  "2-28": [{ title: "بزرگداشت خیام", isHoliday: false, country: "IR", calendar: "persian" }],
-  "3-14": [{ title: "رحلت امام خمینی", isHoliday: true, country: "IR", calendar: "persian" }],
-  "3-15": [{ title: "قیام ۱۵ خرداد", isHoliday: true, country: "IR", calendar: "persian" }],
-  "7-7": [{ title: "روز کوروش بزرگ", isHoliday: false, country: "IR", calendar: "persian" }],
-  "7-20": [{ title: "بزرگداشت حافظ", isHoliday: false, country: "IR", calendar: "persian" }],
-  "9-30": [{ title: "شب یلدا", isHoliday: false, country: "IR", calendar: "persian" }],
-  "11-22": [{ title: "پیروزی انقلاب اسلامی", isHoliday: true, country: "IR", calendar: "persian" }],
-  "12-29": [{ title: "ملی شدن صنعت نفت", isHoliday: true, country: "IR", calendar: "persian" }],
+  "1-1": [
+    { title: "جشن نوروز", isHoliday: true, country: "IR", calendar: "persian" },
+  ],
+  "1-2": [
+    {
+      title: "عید نوروز (روز دوم)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "1-3": [
+    {
+      title: "عید نوروز (روز سوم)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "1-4": [
+    {
+      title: "عید نوروز (روز چهارم)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "1-12": [
+    {
+      title: "روز جمهوری اسلامی",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "1-13": [
+    {
+      title: "روز طبیعت (سیزده‌بدر)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "2-28": [
+    {
+      title: "بزرگداشت خیام",
+      isHoliday: false,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "3-14": [
+    {
+      title: "رحلت امام خمینی",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "3-15": [
+    {
+      title: "قیام ۱۵ خرداد",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "7-7": [
+    {
+      title: "روز کوروش بزرگ",
+      isHoliday: false,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "7-20": [
+    {
+      title: "بزرگداشت حافظ",
+      isHoliday: false,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "9-30": [
+    { title: "شب یلدا", isHoliday: false, country: "IR", calendar: "persian" },
+  ],
+  "11-22": [
+    {
+      title: "پیروزی انقلاب اسلامی",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
+  "12-29": [
+    {
+      title: "ملی شدن صنعت نفت",
+      isHoliday: true,
+      country: "IR",
+      calendar: "persian",
+    },
+  ],
 };
 
 export const ISLAMIC_HOLIDAYS: Record<string, HolidayEvent[]> = {
   "1-1": [
-    { title: "رأس السنة الهجرية", isHoliday: true, country: "EG", calendar: "islamic" },
-    { title: "رأس السنة الهجرية", isHoliday: true, country: "IQ", calendar: "islamic" },
-    { title: "رأس السنة الهجرية", isHoliday: true, country: "JO", calendar: "islamic" },
-    { title: "رأس السنة الهجرية", isHoliday: true, country: "AE", calendar: "islamic" },
-    { title: "رأس السنة الهجرية", isHoliday: true, country: "KW", calendar: "islamic" },
+    {
+      title: "رأس السنة الهجرية",
+      isHoliday: true,
+      country: "EG",
+      calendar: "islamic",
+    },
+    {
+      title: "رأس السنة الهجرية",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
+    {
+      title: "رأس السنة الهجرية",
+      isHoliday: true,
+      country: "JO",
+      calendar: "islamic",
+    },
+    {
+      title: "رأس السنة الهجرية",
+      isHoliday: true,
+      country: "AE",
+      calendar: "islamic",
+    },
+    {
+      title: "رأس السنة الهجرية",
+      isHoliday: true,
+      country: "KW",
+      calendar: "islamic",
+    },
   ],
-  "1-9": [{ title: "تاسوعای حسینی", isHoliday: true, country: "IR", calendar: "islamic" }],
+  "1-9": [
+    {
+      title: "تاسوعای حسینی",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
   "1-10": [
-    { title: "عاشورای حسینی", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "يوم عاشوراء", isHoliday: true, country: "IQ", calendar: "islamic" },
-    { title: "يوم عاشوراء", isHoliday: false, country: "SA", calendar: "islamic" },
+    {
+      title: "عاشورای حسینی",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "يوم عاشوراء",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
+    {
+      title: "يوم عاشوراء",
+      isHoliday: false,
+      country: "SA",
+      calendar: "islamic",
+    },
   ],
   "2-20": [
-    { title: "اربعین حسینی", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "زيارة الأربعين", isHoliday: true, country: "IQ", calendar: "islamic" },
+    {
+      title: "اربعین حسینی",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "زيارة الأربعين",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
   ],
-  "2-28": [{ title: "رحلت پیامبر اکرم و امام حسن", isHoliday: true, country: "IR", calendar: "islamic" }],
-  "2-29": [{ title: "شهادت امام رضا (ع)", isHoliday: true, country: "IR", calendar: "islamic" }],
-  "3-8": [{ title: "شهادت امام حسن عسکری", isHoliday: true, country: "IR", calendar: "islamic" }],
+  "2-28": [
+    {
+      title: "رحلت پیامبر اکرم و امام حسن",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
+  "2-29": [
+    {
+      title: "شهادت امام رضا (ع)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
+  "3-8": [
+    {
+      title: "شهادت امام حسن عسکری",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
   "3-12": [
-    { title: "المولد النبوي الشريف", isHoliday: true, country: "EG", calendar: "islamic" },
-    { title: "المولد النبوي الشريف", isHoliday: true, country: "IQ", calendar: "islamic" },
-    { title: "المولد النبوي الشريف", isHoliday: true, country: "JO", calendar: "islamic" },
-    { title: "المولد النبوي الشريف", isHoliday: true, country: "AE", calendar: "islamic" },
-    { title: "المولد النبوي الشريف", isHoliday: true, country: "KW", calendar: "islamic" },
-    { title: "المولد النبوي الشريف", isHoliday: false, country: "SA", calendar: "islamic" },
+    {
+      title: "المولد النبوي الشريف",
+      isHoliday: true,
+      country: "EG",
+      calendar: "islamic",
+    },
+    {
+      title: "المولد النبوي الشريف",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
+    {
+      title: "المولد النبوي الشريف",
+      isHoliday: true,
+      country: "JO",
+      calendar: "islamic",
+    },
+    {
+      title: "المولد النبوي الشريف",
+      isHoliday: true,
+      country: "AE",
+      calendar: "islamic",
+    },
+    {
+      title: "المولد النبوي الشريف",
+      isHoliday: true,
+      country: "KW",
+      calendar: "islamic",
+    },
+    {
+      title: "المولد النبوي الشريف",
+      isHoliday: false,
+      country: "SA",
+      calendar: "islamic",
+    },
   ],
-  "3-17": [{ title: "میلاد پیامبر اکرم و امام صادق", isHoliday: true, country: "IR", calendar: "islamic" }],
-  "6-3": [{ title: "شهادت حضرت فاطمه زهرا", isHoliday: true, country: "IR", calendar: "islamic" }],
-  "7-13": [{ title: "ولادت امام علی / روز پدر", isHoliday: true, country: "IR", calendar: "islamic" }],
+  "3-17": [
+    {
+      title: "میلاد پیامبر اکرم و امام صادق",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
+  "6-3": [
+    {
+      title: "شهادت حضرت فاطمه زهرا",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
+  "7-13": [
+    {
+      title: "ولادت امام علی / روز پدر",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
   "7-27": [
-    { title: "مبعث حضرت رسول اکرم", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "الإسراء والمعراج", isHoliday: true, country: "JO", calendar: "islamic" },
-    { title: "الإسراء والمعراج", isHoliday: true, country: "KW", calendar: "islamic" },
+    {
+      title: "مبعث حضرت رسول اکرم",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "الإسراء والمعراج",
+      isHoliday: true,
+      country: "JO",
+      calendar: "islamic",
+    },
+    {
+      title: "الإسراء والمعراج",
+      isHoliday: true,
+      country: "KW",
+      calendar: "islamic",
+    },
   ],
-  "8-15": [{ title: "ولادت حضرت مهدی (نیمه شعبان)", isHoliday: true, country: "IR", calendar: "islamic" }],
-  "9-21": [{ title: "شهادت حضرت علی (ع)", isHoliday: true, country: "IR", calendar: "islamic" }],
+  "8-15": [
+    {
+      title: "ولادت حضرت مهدی (نیمه شعبان)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
+  "9-21": [
+    {
+      title: "شهادت حضرت علی (ع)",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
   "10-1": [
-    { title: "عید سعید فطر", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "SA", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "EG", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "IQ", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "JO", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "AE", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "QA", calendar: "islamic" },
-    { title: "عيد الفطر المبارك", isHoliday: true, country: "KW", calendar: "islamic" },
+    {
+      title: "عید سعید فطر",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "SA",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "EG",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "JO",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "AE",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "QA",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الفطر المبارك",
+      isHoliday: true,
+      country: "KW",
+      calendar: "islamic",
+    },
   ],
   "10-2": [
-    { title: "تعطیلات عید فطر", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "SA", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "EG", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "IQ", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "JO", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "AE", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "QA", calendar: "islamic" },
-    { title: "إجازة عيد الفطر", isHoliday: true, country: "KW", calendar: "islamic" },
+    {
+      title: "تعطیلات عید فطر",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "SA",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "EG",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "JO",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "AE",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "QA",
+      calendar: "islamic",
+    },
+    {
+      title: "إجازة عيد الفطر",
+      isHoliday: true,
+      country: "KW",
+      calendar: "islamic",
+    },
   ],
-  "10-25": [{ title: "شهادت امام جعفر صادق", isHoliday: true, country: "IR", calendar: "islamic" }],
+  "10-25": [
+    {
+      title: "شهادت امام جعفر صادق",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+  ],
   "12-9": [
     { title: "يوم عرفة", isHoliday: true, country: "SA", calendar: "islamic" },
-    { title: "وقفة عرفات", isHoliday: true, country: "EG", calendar: "islamic" },
+    {
+      title: "وقفة عرفات",
+      isHoliday: true,
+      country: "EG",
+      calendar: "islamic",
+    },
     { title: "يوم عرفة", isHoliday: true, country: "JO", calendar: "islamic" },
     { title: "يوم عرفة", isHoliday: true, country: "AE", calendar: "islamic" },
     { title: "يوم عرفة", isHoliday: true, country: "QA", calendar: "islamic" },
     { title: "يوم عرفة", isHoliday: true, country: "KW", calendar: "islamic" },
   ],
   "12-10": [
-    { title: "عید سعید قربان", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "SA", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "EG", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "IQ", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "JO", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "AE", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "QA", calendar: "islamic" },
-    { title: "عيد الأضحى المبارك", isHoliday: true, country: "KW", calendar: "islamic" },
+    {
+      title: "عید سعید قربان",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "SA",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "EG",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "JO",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "AE",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "QA",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الأضحى المبارك",
+      isHoliday: true,
+      country: "KW",
+      calendar: "islamic",
+    },
   ],
   "12-18": [
-    { title: "عید سعید غدیر خم", isHoliday: true, country: "IR", calendar: "islamic" },
-    { title: "عيد الغدير", isHoliday: true, country: "IQ", calendar: "islamic" },
+    {
+      title: "عید سعید غدیر خم",
+      isHoliday: true,
+      country: "IR",
+      calendar: "islamic",
+    },
+    {
+      title: "عيد الغدير",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "islamic",
+    },
   ],
 };
 
 export const GREGORIAN_HOLIDAYS: Record<string, HolidayEvent[]> = {
   "1-1": [
-    { title: "New Year's Day", isHoliday: true, country: "US", calendar: "gregorian" },
-    { title: "New Year's Day", isHoliday: true, country: "GB", calendar: "gregorian" },
-    { title: "رأس السنة الميلادية", isHoliday: true, country: "EG", calendar: "gregorian" },
-    { title: "رأس السنة الميلادية", isHoliday: true, country: "IQ", calendar: "gregorian" },
-    { title: "رأس السنة الميلادية", isHoliday: true, country: "JO", calendar: "gregorian" },
-    { title: "رأس السنة الميلادية", isHoliday: true, country: "AE", calendar: "gregorian" },
-    { title: "رأس السنة الميلادية", isHoliday: true, country: "KW", calendar: "gregorian" },
+    {
+      title: "New Year's Day",
+      isHoliday: true,
+      country: "US",
+      calendar: "gregorian",
+    },
+    {
+      title: "New Year's Day",
+      isHoliday: true,
+      country: "GB",
+      calendar: "gregorian",
+    },
+    {
+      title: "رأس السنة الميلادية",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+    {
+      title: "رأس السنة الميلادية",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+    {
+      title: "رأس السنة الميلادية",
+      isHoliday: true,
+      country: "JO",
+      calendar: "gregorian",
+    },
+    {
+      title: "رأس السنة الميلادية",
+      isHoliday: true,
+      country: "AE",
+      calendar: "gregorian",
+    },
+    {
+      title: "رأس السنة الميلادية",
+      isHoliday: true,
+      country: "KW",
+      calendar: "gregorian",
+    },
   ],
-  "1-6": [{ title: "عيد الجيش العراقي", isHoliday: true, country: "IQ", calendar: "gregorian" }],
-  "1-7": [{ title: "عيد الميلاد المجيد", isHoliday: true, country: "EG", calendar: "gregorian" }],
-  "1-25": [{ title: "عيد الشرطة وثورة ٢٥ يناير", isHoliday: true, country: "EG", calendar: "gregorian" }],
-  "2-22": [{ title: "يوم التأسيس السعودي", isHoliday: true, country: "SA", calendar: "gregorian" }],
-  "2-25": [{ title: "العيد الوطني الكويتي", isHoliday: true, country: "KW", calendar: "gregorian" }],
-  "2-26": [{ title: "يوم التحرير الكويتي", isHoliday: true, country: "KW", calendar: "gregorian" }],
-  "3-21": [{ title: "عيد نوروز", isHoliday: true, country: "IQ", calendar: "gregorian" }],
-  "4-25": [{ title: "عيد تحرير سيناء", isHoliday: true, country: "EG", calendar: "gregorian" }],
+  "1-6": [
+    {
+      title: "عيد الجيش العراقي",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+  ],
+  "1-7": [
+    {
+      title: "عيد الميلاد المجيد",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+  ],
+  "1-25": [
+    {
+      title: "عيد الشرطة وثورة ٢٥ يناير",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+  ],
+  "2-22": [
+    {
+      title: "يوم التأسيس السعودي",
+      isHoliday: true,
+      country: "SA",
+      calendar: "gregorian",
+    },
+  ],
+  "2-25": [
+    {
+      title: "العيد الوطني الكويتي",
+      isHoliday: true,
+      country: "KW",
+      calendar: "gregorian",
+    },
+  ],
+  "2-26": [
+    {
+      title: "يوم التحرير الكويتي",
+      isHoliday: true,
+      country: "KW",
+      calendar: "gregorian",
+    },
+  ],
+  "3-21": [
+    {
+      title: "عيد نوروز",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+  ],
+  "4-25": [
+    {
+      title: "عيد تحرير سيناء",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+  ],
   "5-1": [
-    { title: "عيد العمال", isHoliday: true, country: "EG", calendar: "gregorian" },
-    { title: "عيد العمال", isHoliday: true, country: "IQ", calendar: "gregorian" },
-    { title: "عيد العمال", isHoliday: true, country: "JO", calendar: "gregorian" },
+    {
+      title: "عيد العمال",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+    {
+      title: "عيد العمال",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+    {
+      title: "عيد العمال",
+      isHoliday: true,
+      country: "JO",
+      calendar: "gregorian",
+    },
   ],
-  "5-25": [{ title: "عيد استقلال الأردن", isHoliday: true, country: "JO", calendar: "gregorian" }],
-  "6-30": [{ title: "ثورة ٣٠ يونيو", isHoliday: true, country: "EG", calendar: "gregorian" }],
-  "7-4": [{ title: "Independence Day", isHoliday: true, country: "US", calendar: "gregorian" }],
-  "7-14": [{ title: "عيد الجمهورية العراقية", isHoliday: true, country: "IQ", calendar: "gregorian" }],
-  "7-23": [{ title: "عيد ثورة ٢٣ يوليو", isHoliday: true, country: "EG", calendar: "gregorian" }],
-  "9-23": [{ title: "اليوم الوطني السعودي", isHoliday: true, country: "SA", calendar: "gregorian" }],
-  "10-3": [{ title: "اليوم الوطني العراقي", isHoliday: true, country: "IQ", calendar: "gregorian" }],
-  "10-6": [{ title: "عيد القوات المسلحة", isHoliday: true, country: "EG", calendar: "gregorian" }],
-  "11-11": [{ title: "Veterans Day", isHoliday: true, country: "US", calendar: "gregorian" }],
-  "12-2": [{ title: "عيد الاتحاد الوطني", isHoliday: true, country: "AE", calendar: "gregorian" }],
-  "12-3": [{ title: "يوم الشهيد", isHoliday: true, country: "AE", calendar: "gregorian" }],
-  "12-10": [{ title: "يوم النصر العراقي", isHoliday: true, country: "IQ", calendar: "gregorian" }],
-  "12-18": [{ title: "اليوم الوطني لدولة قطر", isHoliday: true, country: "QA", calendar: "gregorian" }],
+  "5-25": [
+    {
+      title: "عيد استقلال الأردن",
+      isHoliday: true,
+      country: "JO",
+      calendar: "gregorian",
+    },
+  ],
+  "6-30": [
+    {
+      title: "ثورة ٣٠ يونيو",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+  ],
+  "7-4": [
+    {
+      title: "Independence Day",
+      isHoliday: true,
+      country: "US",
+      calendar: "gregorian",
+    },
+  ],
+  "7-14": [
+    {
+      title: "عيد الجمهورية العراقية",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+  ],
+  "7-23": [
+    {
+      title: "عيد ثورة ٢٣ يوليو",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+  ],
+  "9-23": [
+    {
+      title: "اليوم الوطني السعودي",
+      isHoliday: true,
+      country: "SA",
+      calendar: "gregorian",
+    },
+  ],
+  "10-3": [
+    {
+      title: "اليوم الوطني العراقي",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+  ],
+  "10-6": [
+    {
+      title: "عيد القوات المسلحة",
+      isHoliday: true,
+      country: "EG",
+      calendar: "gregorian",
+    },
+  ],
+  "11-11": [
+    {
+      title: "Veterans Day",
+      isHoliday: true,
+      country: "US",
+      calendar: "gregorian",
+    },
+  ],
+  "12-2": [
+    {
+      title: "عيد الاتحاد الوطني",
+      isHoliday: true,
+      country: "AE",
+      calendar: "gregorian",
+    },
+  ],
+  "12-3": [
+    {
+      title: "يوم الشهيد",
+      isHoliday: true,
+      country: "AE",
+      calendar: "gregorian",
+    },
+  ],
+  "12-10": [
+    {
+      title: "يوم النصر العراقي",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
+  ],
+  "12-18": [
+    {
+      title: "اليوم الوطني لدولة قطر",
+      isHoliday: true,
+      country: "QA",
+      calendar: "gregorian",
+    },
+  ],
   "12-25": [
-    { title: "Christmas Day", isHoliday: true, country: "US", calendar: "gregorian" },
-    { title: "Christmas Day", isHoliday: true, country: "GB", calendar: "gregorian" },
-    { title: "عيد الميلاد المجيد", isHoliday: true, country: "JO", calendar: "gregorian" },
-    { title: "عيد الميلاد المجيد", isHoliday: true, country: "IQ", calendar: "gregorian" },
+    {
+      title: "Christmas Day",
+      isHoliday: true,
+      country: "US",
+      calendar: "gregorian",
+    },
+    {
+      title: "Christmas Day",
+      isHoliday: true,
+      country: "GB",
+      calendar: "gregorian",
+    },
+    {
+      title: "عيد الميلاد المجيد",
+      isHoliday: true,
+      country: "JO",
+      calendar: "gregorian",
+    },
+    {
+      title: "عيد الميلاد المجيد",
+      isHoliday: true,
+      country: "IQ",
+      calendar: "gregorian",
+    },
   ],
-  "12-26": [{ title: "Boxing Day", isHoliday: true, country: "GB", calendar: "gregorian" }],
-  "12-31": [{ title: "New Year's Eve", isHoliday: false, country: "US", calendar: "gregorian" }],
+  "12-26": [
+    {
+      title: "Boxing Day",
+      isHoliday: true,
+      country: "GB",
+      calendar: "gregorian",
+    },
+  ],
+  "12-31": [
+    {
+      title: "New Year's Eve",
+      isHoliday: false,
+      country: "US",
+      calendar: "gregorian",
+    },
+  ],
 };
 
 export const SEASONAL_PALETTES: Record<SeasonKey, SeasonalPalette> = {
@@ -377,60 +1080,138 @@ export const SEASONAL_PALETTES: Record<SeasonKey, SeasonalPalette> = {
 };
 
 export const PERSIAN_MONTHS = [
-  "فروردین", "اردیبهشت", "خرداد",
-  "تیر", "مرداد", "شهریور",
-  "مهر", "آبان", "آذر",
-  "دی", "بهمن", "اسفند",
+  "فروردین",
+  "اردیبهشت",
+  "خرداد",
+  "تیر",
+  "مرداد",
+  "شهریور",
+  "مهر",
+  "آبان",
+  "آذر",
+  "دی",
+  "بهمن",
+  "اسفند",
 ];
 
 export const PERSIAN_MONTHS_EN = [
-  "Farvardin", "Ordibehesht", "Khordad",
-  "Tir", "Mordad", "Shahrivar",
-  "Mehr", "Aban", "Azar",
-  "Dey", "Bahman", "Esfand",
+  "Farvardin",
+  "Ordibehesht",
+  "Khordad",
+  "Tir",
+  "Mordad",
+  "Shahrivar",
+  "Mehr",
+  "Aban",
+  "Azar",
+  "Dey",
+  "Bahman",
+  "Esfand",
 ];
 
 export const PERSIAN_MONTHS_AR = [
-  "فروردين", "أرديبهشت", "خرداد",
-  "تير", "مرداد", "شهريور",
-  "مهر", "آبان", "آذر",
-  "دي", "بهمن", "إسفند",
+  "فروردين",
+  "أرديبهشت",
+  "خرداد",
+  "تير",
+  "مرداد",
+  "شهريور",
+  "مهر",
+  "آبان",
+  "آذر",
+  "دي",
+  "بهمن",
+  "إسفند",
 ];
 
 export const ISLAMIC_MONTHS = [
-  "محرم", "صفر", "ربیع‌الاول",
-  "ربیع‌الثانی", "جمادی‌الاول", "جمادی‌الثانی",
-  "رجب", "شعبان", "رمضان",
-  "شوال", "ذی‌القعده", "ذی‌الحجه",
+  "محرم",
+  "صفر",
+  "ربیع‌الاول",
+  "ربیع‌الثانی",
+  "جمادی‌الاول",
+  "جمادی‌الثانی",
+  "رجب",
+  "شعبان",
+  "رمضان",
+  "شوال",
+  "ذی‌القعده",
+  "ذی‌الحجه",
 ];
 
 export const ISLAMIC_MONTHS_EN = [
-  "Muharram", "Safar", "Rabi' al-Awwal",
-  "Rabi' al-Thani", "Jumada al-Awwal", "Jumada al-Thani",
-  "Rajab", "Sha'ban", "Ramadan",
-  "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah",
+  "Muharram",
+  "Safar",
+  "Rabi' al-Awwal",
+  "Rabi' al-Thani",
+  "Jumada al-Awwal",
+  "Jumada al-Thani",
+  "Rajab",
+  "Sha'ban",
+  "Ramadan",
+  "Shawwal",
+  "Dhu al-Qi'dah",
+  "Dhu al-Hijjah",
 ];
 
 export const ISLAMIC_MONTHS_AR = [
-  "محرّم", "صفر", "ربيع الأول",
-  "ربيع الثاني", "جمادى الأولى", "جمادى الآخرة",
-  "رجب", "شعبان", "رمضان",
-  "شوّال", "ذو القعدة", "ذو الحجة",
+  "محرّم",
+  "صفر",
+  "ربيع الأول",
+  "ربيع الثاني",
+  "جمادى الأولى",
+  "جمادى الآخرة",
+  "رجب",
+  "شعبان",
+  "رمضان",
+  "شوّال",
+  "ذو القعدة",
+  "ذو الحجة",
 ];
 
 export const GREGORIAN_MONTHS_FA = [
-  "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
-  "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر",
+  "ژانویه",
+  "فوریه",
+  "مارس",
+  "آوریل",
+  "مه",
+  "ژوئن",
+  "ژوئیه",
+  "اوت",
+  "سپتامبر",
+  "اکتبر",
+  "نوامبر",
+  "دسامبر",
 ];
 
 export const GREGORIAN_MONTHS_AR = [
-  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
 ];
 
 export const GREGORIAN_MONTHS_EN = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 export const LOCALIZED_WEEKDAYS: Record<
@@ -467,7 +1248,11 @@ export const LOCALIZED_WEEKDAYS: Record<
 };
 
 export function escapeXml(str: string): string {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 export function toSvgDataUri(svg: string): string {
@@ -656,7 +1441,10 @@ export function toEnglishDigits(input: string): string {
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632));
 }
 
-export function formatDigitsForLanguage(input: string | number, language: AppLanguage): string {
+export function formatDigitsForLanguage(
+  input: string | number,
+  language: AppLanguage,
+): string {
   if (language === "fa") return toPersianDigits(input);
   if (language === "ar") return toArabicDigits(input);
   return String(input);
@@ -673,7 +1461,10 @@ export function formatDigitsWithStyle(
   return formatDigitsForLanguage(input, language);
 }
 
-export function isWeekendJsDay(jsDay: number, weekendDays: WeekendPreset = "fri"): boolean {
+export function isWeekendJsDay(
+  jsDay: number,
+  weekendDays: WeekendPreset = "fri",
+): boolean {
   if (weekendDays === "none") return false;
   if (weekendDays === "fri") return jsDay === 5;
   if (weekendDays === "thu-fri") return jsDay === 4 || jsDay === 5;
@@ -706,7 +1497,9 @@ export function getSeasonalPalette(
   month: number,
   sampleDate?: Date,
 ): SeasonalPalette {
-  return SEASONAL_PALETTES[getSeasonKeyForDate(primaryCalendar, month, sampleDate)];
+  return SEASONAL_PALETTES[
+    getSeasonKeyForDate(primaryCalendar, month, sampleDate)
+  ];
 }
 
 export function isPersianLeapYear(year: number): boolean {
@@ -722,7 +1515,11 @@ export function getDaysInPersianMonth(year: number, month: number): number {
   return 30;
 }
 
-export function jalaliToGregorian(jy: number, jm: number, jd: number): { gy: number; gm: number; gd: number; date: Date } {
+export function jalaliToGregorian(
+  jy: number,
+  jm: number,
+  jd: number,
+): { gy: number; gm: number; gd: number; date: Date } {
   const gy = jy <= 979 ? 621 : 1600;
   const jy2 = jy <= 979 ? jy : jy - 979;
   let days =
@@ -748,7 +1545,21 @@ export function jalaliToGregorian(jy: number, jm: number, jd: number): { gy: num
   }
 
   const isLeapG = (gyear % 4 === 0 && gyear % 100 !== 0) || gyear % 400 === 0;
-  const salA = [0, 31, isLeapG ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const salA = [
+    0,
+    31,
+    isLeapG ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
   let gm = 0;
   while (gm < 12 && days >= salA[gm + 1]) {
     days -= salA[gm + 1];
@@ -756,10 +1567,18 @@ export function jalaliToGregorian(jy: number, jm: number, jd: number): { gy: num
   }
   const gmonth = gm + 1;
   const gday = days + 1;
-  return { gy: gyear, gm: gmonth, gd: gday, date: new Date(Date.UTC(gyear, gmonth - 1, gday, 12, 0, 0)) };
+  return {
+    gy: gyear,
+    gm: gmonth,
+    gd: gday,
+    date: new Date(Date.UTC(gyear, gmonth - 1, gday, 12, 0, 0)),
+  };
 }
 
-export function getPersianDate(date: Date, usePersianDigits = true): PersianDateInfo {
+export function getPersianDate(
+  date: Date,
+  usePersianDigits = true,
+): PersianDateInfo {
   const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     weekday: "long",
     year: "numeric",
@@ -769,20 +1588,47 @@ export function getPersianDate(date: Date, usePersianDigits = true): PersianDate
   const parts = formatter.formatToParts(date);
   const weekday = parts.find((p) => p.type === "weekday")?.value || "";
   const monthName = parts.find((p) => p.type === "month")?.value || "";
-  const dayNum = parseInt(toEnglishDigits(parts.find((p) => p.type === "day")?.value || "1"), 10) || 1;
-  const yearNum = parseInt(toEnglishDigits(parts.find((p) => p.type === "year")?.value || "1405"), 10) || 1405;
+  const dayNum =
+    parseInt(
+      toEnglishDigits(parts.find((p) => p.type === "day")?.value || "1"),
+      10,
+    ) || 1;
+  const yearNum =
+    parseInt(
+      toEnglishDigits(parts.find((p) => p.type === "year")?.value || "1405"),
+      10,
+    ) || 1405;
 
-  let monthIndex = PERSIAN_MONTHS.findIndex((m) => m === monthName || monthName.includes(m));
+  let monthIndex = PERSIAN_MONTHS.findIndex(
+    (m) => m === monthName || monthName.includes(m),
+  );
   if (monthIndex === -1) {
-    const numVal = parseInt(toEnglishDigits(new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "numeric" }).format(date)), 10);
+    const numVal = parseInt(
+      toEnglishDigits(
+        new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          month: "numeric",
+        }).format(date),
+      ),
+      10,
+    );
     monthIndex = numVal >= 1 && numVal <= 12 ? numVal - 1 : 0;
   }
   const monthNum = monthIndex + 1;
   const cleanMonth = PERSIAN_MONTHS[monthIndex] || monthName;
-  const dayOfYear = monthNum <= 6 ? (monthNum - 1) * 31 + dayNum : 6 * 31 + (monthNum - 7) * 30 + dayNum;
+  const dayOfYear =
+    monthNum <= 6
+      ? (monthNum - 1) * 31 + dayNum
+      : 6 * 31 + (monthNum - 7) * 30 + dayNum;
   const isLeap = isPersianLeapYear(yearNum);
   const totalYearDays = isLeap ? 366 : 365;
-  const season = monthNum <= 3 ? "بهار" : monthNum <= 6 ? "تابستان" : monthNum <= 9 ? "پاییز" : "زمستان";
+  const season =
+    monthNum <= 3
+      ? "بهار"
+      : monthNum <= 6
+        ? "تابستان"
+        : monthNum <= 9
+          ? "پاییز"
+          : "زمستان";
 
   const dayStr = usePersianDigits ? toPersianDigits(dayNum) : String(dayNum);
   const yearStr = usePersianDigits ? toPersianDigits(yearNum) : String(yearNum);
@@ -806,7 +1652,11 @@ export function getPersianDate(date: Date, usePersianDigits = true): PersianDate
   };
 }
 
-export function getIslamicDate(date: Date, offsetDays = 0, usePersianDigits = true): IslamicDateInfo {
+export function getIslamicDate(
+  date: Date,
+  offsetDays = 0,
+  usePersianDigits = true,
+): IslamicDateInfo {
   const adjustedDate = new Date(date.getTime() + offsetDays * 86400000);
   const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", {
     weekday: "long",
@@ -817,12 +1667,29 @@ export function getIslamicDate(date: Date, offsetDays = 0, usePersianDigits = tr
   const parts = formatter.formatToParts(adjustedDate);
   const weekday = parts.find((p) => p.type === "weekday")?.value || "";
   const rawMonth = parts.find((p) => p.type === "month")?.value || "";
-  const dayNum = parseInt(toEnglishDigits(parts.find((p) => p.type === "day")?.value || "1"), 10) || 1;
-  const yearNum = parseInt(toEnglishDigits(parts.find((p) => p.type === "year")?.value || "1448"), 10) || 1448;
+  const dayNum =
+    parseInt(
+      toEnglishDigits(parts.find((p) => p.type === "day")?.value || "1"),
+      10,
+    ) || 1;
+  const yearNum =
+    parseInt(
+      toEnglishDigits(parts.find((p) => p.type === "year")?.value || "1448"),
+      10,
+    ) || 1448;
 
-  let monthIndex = ISLAMIC_MONTHS.findIndex((m) => rawMonth.includes(m.replace("‌", "")) || m.includes(rawMonth));
+  let monthIndex = ISLAMIC_MONTHS.findIndex(
+    (m) => rawMonth.includes(m.replace("‌", "")) || m.includes(rawMonth),
+  );
   if (monthIndex === -1) {
-    const numVal = parseInt(toEnglishDigits(new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", { month: "numeric" }).format(adjustedDate)), 10);
+    const numVal = parseInt(
+      toEnglishDigits(
+        new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", {
+          month: "numeric",
+        }).format(adjustedDate),
+      ),
+      10,
+    );
     monthIndex = numVal >= 1 && numVal <= 12 ? numVal - 1 : 0;
   }
   const cleanMonth = ISLAMIC_MONTHS[monthIndex] || rawMonth;
@@ -835,7 +1702,8 @@ export function getIslamicDate(date: Date, offsetDays = 0, usePersianDigits = tr
   const shortRaw = `${yearNum}/${monthPad}/${dayPad}`;
 
   return {
-    fullFormatted: "\u200F" + dayStr + " \u200F" + cleanMonth + " \u200F" + yearStr,
+    fullFormatted:
+      "\u200F" + dayStr + " \u200F" + cleanMonth + " \u200F" + yearStr,
     shortFormatted: usePersianDigits ? toPersianDigits(shortRaw) : shortRaw,
     weekday,
     day: dayStr,
@@ -864,7 +1732,8 @@ export function getGregorianDate(date: Date): GregorianDateInfo {
   const monthNum = date.getUTCMonth() + 1;
   const monthPad = String(monthNum).padStart(2, "0");
   const dayPad = String(dayNum).padStart(2, "0");
-  const isLeap = (yearNum % 4 === 0 && yearNum % 100 !== 0) || yearNum % 400 === 0;
+  const isLeap =
+    (yearNum % 4 === 0 && yearNum % 100 !== 0) || yearNum % 400 === 0;
 
   return {
     fullFormatted: `${weekday}, ${dayNum} ${month} ${yearNum}`,
@@ -880,12 +1749,30 @@ export function getGregorianDate(date: Date): GregorianDateInfo {
   };
 }
 
-const iranAnnualYears: Readonly<Record<string, { holidaysComplete: boolean; events: { date: string; title: string; isHoliday: boolean; isLunar: boolean }[] }>> = iranHolidayData.years;
+const iranAnnualYears: Readonly<
+  Record<
+    string,
+    {
+      holidaysComplete: boolean;
+      events: {
+        date: string;
+        title: string;
+        isHoliday: boolean;
+        isLunar: boolean;
+      }[];
+    }
+  >
+> = iranHolidayData.years;
 const iranAnnualEvents = new Map<string, HolidayEvent[]>();
 for (const year of Object.values(iranAnnualYears)) {
   for (const event of year.events) {
     const records = iranAnnualEvents.get(event.date) ?? [];
-    records.push({ title: event.title, isHoliday: event.isHoliday, country: "IR", calendar: event.isLunar ? "islamic" : "persian" });
+    records.push({
+      title: event.title,
+      isHoliday: event.isHoliday,
+      country: "IR",
+      calendar: event.isLunar ? "islamic" : "persian",
+    });
     iranAnnualEvents.set(event.date, records);
   }
 }
@@ -895,10 +1782,18 @@ function persianDateKey(date: ReturnType<typeof getPersianDate>): string {
 }
 
 function sameIranianEvent(first: string, second: string): boolean {
-  const normalize = (title: string) => title.replace(/[\u200c\s]/g, "").replace(/جشن|حضرت/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک");
+  const normalize = (title: string) =>
+    title
+      .replace(/[\u200c\s]/g, "")
+      .replace(/جشن|حضرت/g, "")
+      .replace(/ي/g, "ی")
+      .replace(/ك/g, "ک");
   const a = normalize(first);
   const b = normalize(second);
-  return a === b || (Math.min(a.length, b.length) >= 5 && (a.includes(b) || b.includes(a)));
+  return (
+    a === b ||
+    (Math.min(a.length, b.length) >= 5 && (a.includes(b) || b.includes(a)))
+  );
 }
 
 export function getHolidaysForMultiDate(
@@ -918,22 +1813,41 @@ export function getHolidaysForMultiDate(
   const pKey = `${p.monthNumber}-${parseInt(p.day, 10) || 1}`;
   const iKey = `${i.monthNumber}-${parseInt(i.day, 10) || 1}`;
   if (country === "IR") {
-    const shifted = hijriOffset === 0 ? p : getPersianDate(new Date(date.getTime() + hijriOffset * 86400000), false);
+    const shifted =
+      hijriOffset === 0
+        ? p
+        : getPersianDate(
+            new Date(date.getTime() + hijriOffset * 86400000),
+            false,
+          );
     const solarAnnual = iranAnnualEvents.get(persianDateKey(p)) ?? [];
     const lunarAnnual = iranAnnualEvents.get(persianDateKey(shifted)) ?? [];
     events.push(...solarAnnual.filter((event) => event.calendar !== "islamic"));
     events.push(...lunarAnnual.filter((event) => event.calendar === "islamic"));
 
     const solarFallback = IRAN_SOLAR_HOLIDAYS[pKey] ?? [];
-    const lunarFallback = (ISLAMIC_HOLIDAYS[iKey] ?? []).filter((event) => event.country === "IR");
+    const lunarFallback = (ISLAMIC_HOLIDAYS[iKey] ?? []).filter(
+      (event) => event.country === "IR",
+    );
     const addFallback = (fallback: HolidayEvent[], officialYear: boolean) => {
       for (const event of fallback) {
         if (officialYear && event.isHoliday) continue;
-        if (!events.some((existing) => sameIranianEvent(existing.title, event.title))) events.push(event);
+        if (
+          !events.some((existing) =>
+            sameIranianEvent(existing.title, event.title),
+          )
+        )
+          events.push(event);
       }
     };
-    addFallback(solarFallback, Boolean(iranAnnualYears[p.yearNumber]?.holidaysComplete));
-    addFallback(lunarFallback, Boolean(iranAnnualYears[shifted.yearNumber]?.holidaysComplete));
+    addFallback(
+      solarFallback,
+      Boolean(iranAnnualYears[p.yearNumber]?.holidaysComplete),
+    );
+    addFallback(
+      lunarFallback,
+      Boolean(iranAnnualYears[shifted.yearNumber]?.holidaysComplete),
+    );
   } else {
     if (IRAN_SOLAR_HOLIDAYS[pKey]) events.push(...IRAN_SOLAR_HOLIDAYS[pKey]);
     if (ISLAMIC_HOLIDAYS[iKey]) events.push(...ISLAMIC_HOLIDAYS[iKey]);
@@ -958,46 +1872,116 @@ export function getSeasonInfo(month: number, day = 1, year = 1405): SeasonInfo {
   const isLeap = isPersianLeapYear(year);
   if (month <= 3) {
     const dayInSeason = (month - 1) * 31 + day;
-    return { name: "بهار", englishName: "Spring", months: ["فروردین", "اردیبهشت", "خرداد"], totalDays: 93, dayInSeason, progressPercent: Math.round((dayInSeason / 93) * 100) };
+    return {
+      name: "بهار",
+      englishName: "Spring",
+      months: ["فروردین", "اردیبهشت", "خرداد"],
+      totalDays: 93,
+      dayInSeason,
+      progressPercent: Math.round((dayInSeason / 93) * 100),
+    };
   }
   if (month <= 6) {
     const dayInSeason = (month - 4) * 31 + day;
-    return { name: "تابستان", englishName: "Summer", months: ["تیر", "مرداد", "شهریور"], totalDays: 93, dayInSeason, progressPercent: Math.round((dayInSeason / 93) * 100) };
+    return {
+      name: "تابستان",
+      englishName: "Summer",
+      months: ["تیر", "مرداد", "شهریور"],
+      totalDays: 93,
+      dayInSeason,
+      progressPercent: Math.round((dayInSeason / 93) * 100),
+    };
   }
   if (month <= 9) {
     const dayInSeason = (month - 7) * 30 + day;
-    return { name: "پاییز", englishName: "Autumn", months: ["مهر", "آبان", "آذر"], totalDays: 90, dayInSeason, progressPercent: Math.round((dayInSeason / 90) * 100) };
+    return {
+      name: "پاییز",
+      englishName: "Autumn",
+      months: ["مهر", "آبان", "آذر"],
+      totalDays: 90,
+      dayInSeason,
+      progressPercent: Math.round((dayInSeason / 90) * 100),
+    };
   }
   const dayInSeason = (month - 10) * 30 + day;
   const totalDays = isLeap ? 90 : 89;
-  return { name: "زمستان", englishName: "Winter", months: ["دی", "بهمن", "اسفند"], totalDays, dayInSeason, progressPercent: Math.round((dayInSeason / totalDays) * 100) };
+  return {
+    name: "زمستان",
+    englishName: "Winter",
+    months: ["دی", "بهمن", "اسفند"],
+    totalDays,
+    dayInSeason,
+    progressPercent: Math.round((dayInSeason / totalDays) * 100),
+  };
 }
 
-export function getCalendarLabel(cal: CalendarSystem, language: AppLanguage): string {
+export function getCalendarLabel(
+  cal: CalendarSystem,
+  language: AppLanguage,
+): string {
   const map: Record<CalendarSystem, Record<AppLanguage, string>> = {
-    persian: { fa: "هجری شمسی", ar: "الهجري الشمسي", en: "Persian (Solar Hijri)" },
-    islamic: { fa: "هجری قمری", ar: "الهجري القمري", en: "Islamic (Lunar Hijri)" },
+    persian: {
+      fa: "هجری شمسی",
+      ar: "الهجري الشمسي",
+      en: "Persian (Solar Hijri)",
+    },
+    islamic: {
+      fa: "هجری قمری",
+      ar: "الهجري القمري",
+      en: "Islamic (Lunar Hijri)",
+    },
     gregorian: { fa: "میلادی", ar: "الميلادي", en: "Gregorian" },
   };
   return map[cal][language];
 }
 
-export function getMonthNameForCalendar(cal: CalendarSystem, monthNum: number, language: AppLanguage): string {
+export function getMonthNameForCalendar(
+  cal: CalendarSystem,
+  monthNum: number,
+  language: AppLanguage,
+): string {
   const idx = Math.max(0, Math.min(11, monthNum - 1));
   if (cal === "persian") {
-    return language === "en" ? PERSIAN_MONTHS_EN[idx] : language === "ar" ? PERSIAN_MONTHS_AR[idx] : PERSIAN_MONTHS[idx];
+    return language === "en"
+      ? PERSIAN_MONTHS_EN[idx]
+      : language === "ar"
+        ? PERSIAN_MONTHS_AR[idx]
+        : PERSIAN_MONTHS[idx];
   }
   if (cal === "islamic") {
-    return language === "en" ? ISLAMIC_MONTHS_EN[idx] : language === "ar" ? ISLAMIC_MONTHS_AR[idx] : ISLAMIC_MONTHS[idx];
+    return language === "en"
+      ? ISLAMIC_MONTHS_EN[idx]
+      : language === "ar"
+        ? ISLAMIC_MONTHS_AR[idx]
+        : ISLAMIC_MONTHS[idx];
   }
-  return language === "fa" ? GREGORIAN_MONTHS_FA[idx] : language === "ar" ? GREGORIAN_MONTHS_AR[idx] : GREGORIAN_MONTHS_EN[idx];
+  return language === "fa"
+    ? GREGORIAN_MONTHS_FA[idx]
+    : language === "ar"
+      ? GREGORIAN_MONTHS_AR[idx]
+      : GREGORIAN_MONTHS_EN[idx];
 }
 
-export function getWeekdayNameForJsDay(jsDay: number, language: AppLanguage): string {
+export function getWeekdayNameForJsDay(
+  jsDay: number,
+  language: AppLanguage,
+): string {
   if (language === "en") {
-    return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][jsDay] || "Monday";
+    return (
+      [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ][jsDay] || "Monday"
+    );
   }
-  return LOCALIZED_WEEKDAYS[language].find((w) => w.jsDay === jsDay)?.label || "";
+  return (
+    LOCALIZED_WEEKDAYS[language].find((w) => w.jsDay === jsDay)?.label || ""
+  );
 }
 
 export function getLocalizedDateEntry(
@@ -1024,12 +2008,17 @@ export function getLocalizedDateEntry(
   monthProgressFraction: number;
 } {
   const weekday = getWeekdayNameForJsDay(date.getUTCDay(), language);
-  const fmt = (val: string | number) => formatDigitsWithStyle(val, numeralStyle, language);
+  const fmt = (val: string | number) =>
+    formatDigitsWithStyle(val, numeralStyle, language);
 
   if (cal === "persian") {
     const p = getPersianDate(date, false);
     const dayNum = parseInt(p.day, 10) || 1;
-    const monthName = getMonthNameForCalendar("persian", p.monthNumber, language);
+    const monthName = getMonthNameForCalendar(
+      "persian",
+      p.monthNumber,
+      language,
+    );
     const dayStr = fmt(dayNum);
     const yearStr = fmt(p.yearNumber);
     const rawNum = `${p.yearNumber}/${String(p.monthNumber).padStart(2, "0")}/${String(dayNum).padStart(2, "0")}`;
@@ -1046,11 +2035,17 @@ export function getLocalizedDateEntry(
       year: p.yearNumber,
       yearFormatted: yearStr,
       weekday,
-      fullFormatted: language === "en" ? `${weekday}, ${dayStr} ${monthName} ${yearStr}` : `${weekday}، ${dayStr} ${monthName} ${yearStr}`,
+      fullFormatted:
+        language === "en"
+          ? `${weekday}, ${dayStr} ${monthName} ${yearStr}`
+          : `${weekday}، ${dayStr} ${monthName} ${yearStr}`,
       shortWeekdayAndDate: `${weekday} ${numericFormatted}`,
       weekdayDayMonth: `${weekday} ${dayStr} ${monthName}`,
       numericFormatted,
-      dayOfYearFraction: Math.min(1, Math.max(0.02, p.dayOfYear / totalYearDays)),
+      dayOfYearFraction: Math.min(
+        1,
+        Math.max(0.02, p.dayOfYear / totalYearDays),
+      ),
       monthProgressFraction: Math.min(1, Math.max(0.03, dayNum / monthDays)),
     };
   }
@@ -1058,7 +2053,11 @@ export function getLocalizedDateEntry(
   if (cal === "islamic") {
     const i = getIslamicDate(date, hijriOffset, false);
     const dayNum = parseInt(i.day, 10) || 1;
-    const monthName = getMonthNameForCalendar("islamic", i.monthNumber, language);
+    const monthName = getMonthNameForCalendar(
+      "islamic",
+      i.monthNumber,
+      language,
+    );
     const dayStr = fmt(dayNum);
     const yearStr = fmt(i.yearNumber);
     const rawNum = `${i.yearNumber}/${String(i.monthNumber).padStart(2, "0")}/${String(dayNum).padStart(2, "0")}`;
@@ -1074,7 +2073,10 @@ export function getLocalizedDateEntry(
       year: i.yearNumber,
       yearFormatted: yearStr,
       weekday,
-      fullFormatted: language === "en" ? `${weekday}, ${dayStr} ${monthName} ${yearStr}` : `${weekday}، ${dayStr} ${monthName} ${yearStr}`,
+      fullFormatted:
+        language === "en"
+          ? `${weekday}, ${dayStr} ${monthName} ${yearStr}`
+          : `${weekday}، ${dayStr} ${monthName} ${yearStr}`,
       shortWeekdayAndDate: `${weekday} ${numericFormatted}`,
       weekdayDayMonth: `${weekday} ${dayStr} ${monthName}`,
       numericFormatted,
@@ -1085,15 +2087,25 @@ export function getLocalizedDateEntry(
 
   const g = getGregorianDate(date);
   const dayNum = parseInt(g.day, 10) || 1;
-  const monthName = getMonthNameForCalendar("gregorian", g.monthNumber, language);
-  const gFmt = (val: string | number) => formatDigitsWithStyle(val, numeralStyle, language);
+  const monthName = getMonthNameForCalendar(
+    "gregorian",
+    g.monthNumber,
+    language,
+  );
+  const gFmt = (val: string | number) =>
+    formatDigitsWithStyle(val, numeralStyle, language);
   const dayStr = gFmt(dayNum);
   const yearStr = gFmt(g.yearNumber);
   const isoRaw = `${g.yearNumber}-${String(g.monthNumber).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
   const numericFormatted = gFmt(isoRaw);
   const startOfYear = new Date(Date.UTC(g.yearNumber, 0, 1, 12, 0, 0));
-  const dayOfYear = Math.max(1, Math.round((date.getTime() - startOfYear.getTime()) / 86400000) + 1);
-  const daysInMonth = new Date(Date.UTC(g.yearNumber, g.monthNumber, 0)).getUTCDate();
+  const dayOfYear = Math.max(
+    1,
+    Math.round((date.getTime() - startOfYear.getTime()) / 86400000) + 1,
+  );
+  const daysInMonth = new Date(
+    Date.UTC(g.yearNumber, g.monthNumber, 0),
+  ).getUTCDate();
   return {
     calendar: "gregorian",
     label: getCalendarLabel("gregorian", language),
@@ -1104,11 +2116,17 @@ export function getLocalizedDateEntry(
     year: g.yearNumber,
     yearFormatted: yearStr,
     weekday,
-    fullFormatted: language === "en" ? `${weekday}, ${dayStr} ${monthName} ${yearStr}` : `${weekday}، ${dayStr} ${monthName} ${yearStr}`,
+    fullFormatted:
+      language === "en"
+        ? `${weekday}, ${dayStr} ${monthName} ${yearStr}`
+        : `${weekday}، ${dayStr} ${monthName} ${yearStr}`,
     shortWeekdayAndDate: `${weekday} ${numericFormatted}`,
     weekdayDayMonth: `${weekday} ${dayStr} ${monthName}`,
     numericFormatted,
-    dayOfYearFraction: Math.min(1, Math.max(0.02, dayOfYear / (g.isLeapYear ? 366 : 365))),
+    dayOfYearFraction: Math.min(
+      1,
+      Math.max(0.02, dayOfYear / (g.isLeapYear ? 366 : 365)),
+    ),
     monthProgressFraction: Math.min(1, Math.max(0.03, dayNum / daysInMonth)),
   };
 }
@@ -1143,7 +2161,16 @@ function getIslamicMonthStartAndLength(
     385;
   const approxUnixMs = (jdApprox - 2440587.5 - hijriOffset) * 86400000;
   let probe = new Date(approxUnixMs);
-  probe = new Date(Date.UTC(probe.getUTCFullYear(), probe.getUTCMonth(), probe.getUTCDate(), 12, 0, 0));
+  probe = new Date(
+    Date.UTC(
+      probe.getUTCFullYear(),
+      probe.getUTCMonth(),
+      probe.getUTCDate(),
+      12,
+      0,
+      0,
+    ),
+  );
 
   const targetYm = iYear * 12 + iMonth;
   for (let iter = 0; iter < 45; iter++) {
@@ -1204,13 +2231,34 @@ function buildMultiCell(
   todayKey: string,
   extraGregorianMap: Record<string, HolidayEvent[]>,
 ): MultiCalendarCell {
-  const p = getLocalizedDateEntry("persian", dayDate, language, hijriOffset, primaryCalendar === "persian" ? numeralStyle : "auto");
-  const i = getLocalizedDateEntry("islamic", dayDate, language, hijriOffset, primaryCalendar === "islamic" ? numeralStyle : "auto");
-  const g = getLocalizedDateEntry("gregorian", dayDate, language, hijriOffset, primaryCalendar === "gregorian" ? numeralStyle : "auto");
+  const p = getLocalizedDateEntry(
+    "persian",
+    dayDate,
+    language,
+    hijriOffset,
+    primaryCalendar === "persian" ? numeralStyle : "auto",
+  );
+  const i = getLocalizedDateEntry(
+    "islamic",
+    dayDate,
+    language,
+    hijriOffset,
+    primaryCalendar === "islamic" ? numeralStyle : "auto",
+  );
+  const g = getLocalizedDateEntry(
+    "gregorian",
+    dayDate,
+    language,
+    hijriOffset,
+    primaryCalendar === "gregorian" ? numeralStyle : "auto",
+  );
 
   const byCal = { persian: p, islamic: i, gregorian: g };
   const primaryEntry = byCal[primaryCalendar];
-  const secondaryEntry = secondaryCalendar !== "none" && secondaryCalendar !== primaryCalendar ? byCal[secondaryCalendar] : null;
+  const secondaryEntry =
+    secondaryCalendar !== "none" && secondaryCalendar !== primaryCalendar
+      ? byCal[secondaryCalendar]
+      : null;
   const tertiaryEntry =
     tertiaryCalendar !== "none" &&
     tertiaryCalendar !== primaryCalendar &&
@@ -1222,7 +2270,12 @@ function buildMultiCell(
   const jsDay = dayDate.getUTCDay();
   const isFriday = jsDay === 5;
   const isWeekend = isWeekendJsDay(jsDay, weekendDays);
-  const holidays = getHolidaysForMultiDate(dayDate, holidayCountry, hijriOffset, extraGregorianMap);
+  const holidays = getHolidaysForMultiDate(
+    dayDate,
+    holidayCountry,
+    hijriOffset,
+    extraGregorianMap,
+  );
   const isHoliday = holidays.some((h) => h.isHoliday);
 
   return {
@@ -1259,9 +2312,22 @@ function formatCalendarSpan(
   language: AppLanguage,
   hijriOffset: number,
 ): string {
-  if (cal === "none" || cal === primaryCalendar || cal === excludeOther) return "";
-  const start = getLocalizedDateEntry(cal, startDate, language, hijriOffset, "auto");
-  const end = getLocalizedDateEntry(cal, endDate, language, hijriOffset, "auto");
+  if (cal === "none" || cal === primaryCalendar || cal === excludeOther)
+    return "";
+  const start = getLocalizedDateEntry(
+    cal,
+    startDate,
+    language,
+    hijriOffset,
+    "auto",
+  );
+  const end = getLocalizedDateEntry(
+    cal,
+    endDate,
+    language,
+    hijriOffset,
+    "auto",
+  );
   if (start.monthNumber === end.monthNumber && start.year === end.year) {
     return `${start.monthName} ${end.yearFormatted}`;
   }
@@ -1297,7 +2363,12 @@ export function generateMultiCalendarMonth(
   const holidayCountry = options.holidayCountry ?? "IR";
   const extraGregorianMap = options.extraGregorianMap ?? {};
 
-  const { startDate, totalDays } = getCalendarMonthBounds(primaryCalendar, year, month, hijriOffset);
+  const { startDate, totalDays } = getCalendarMonthBounds(
+    primaryCalendar,
+    year,
+    month,
+    hijriOffset,
+  );
   const endDate = new Date(startDate.getTime() + (totalDays - 1) * 86400000);
   const seasonKey = getSeasonKeyForDate(primaryCalendar, month, startDate);
   const seasonPalette = SEASONAL_PALETTES[seasonKey];
@@ -1307,14 +2378,19 @@ export function generateMultiCalendarMonth(
   if (firstDayOfWeek === "sunday") shiftCount = 1;
   else if (firstDayOfWeek === "monday") shiftCount = 2;
   else if (firstDayOfWeek === "friday") shiftCount = 6;
-  const weekdayHeaders = [...baseWeekdays.slice(shiftCount), ...baseWeekdays.slice(0, shiftCount)];
+  const weekdayHeaders = [
+    ...baseWeekdays.slice(shiftCount),
+    ...baseWeekdays.slice(0, shiftCount),
+  ];
 
   const firstDayJs = startDate.getUTCDay();
   const headerIdx = weekdayHeaders.findIndex((h) => h.jsDay === firstDayJs);
   const startOffset = headerIdx >= 0 ? headerIdx : 0;
 
   const now = new Date();
-  const todayUtc = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0));
+  const todayUtc = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0),
+  );
   const todayKey = `${todayUtc.getUTCFullYear()}-${todayUtc.getUTCMonth()}-${todayUtc.getUTCDate()}`;
 
   const days: MultiCalendarCell[] = [];
@@ -1339,7 +2415,9 @@ export function generateMultiCalendarMonth(
     );
     if (cell.isHoliday) monthHolidaysCount++;
     if (cell.holidays.length > 0) {
-      holidayBriefs.push(`${cell.primaryDayFormatted} ${cell.holidays[0].title}`);
+      holidayBriefs.push(
+        `${cell.primaryDayFormatted} ${cell.holidays[0].title}`,
+      );
     }
     days.push(cell);
   }
@@ -1403,8 +2481,24 @@ export function generateMultiCalendarMonth(
     month,
     monthName: getMonthNameForCalendar(primaryCalendar, month, language),
     totalDays,
-    secondarySpan: formatCalendarSpan(secondaryCalendar, primaryCalendar, null, startDate, endDate, language, hijriOffset),
-    tertiarySpan: formatCalendarSpan(tertiaryCalendar, primaryCalendar, secondaryCalendar, startDate, endDate, language, hijriOffset),
+    secondarySpan: formatCalendarSpan(
+      secondaryCalendar,
+      primaryCalendar,
+      null,
+      startDate,
+      endDate,
+      language,
+      hijriOffset,
+    ),
+    tertiarySpan: formatCalendarSpan(
+      tertiaryCalendar,
+      primaryCalendar,
+      secondaryCalendar,
+      startDate,
+      endDate,
+      language,
+      hijriOffset,
+    ),
     seasonKey,
     seasonPalette,
     weekdayHeaders,

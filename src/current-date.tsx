@@ -4,6 +4,7 @@ import {
   ActionPanel,
   Action,
   Icon,
+  Keyboard,
   Color,
   LocalStorage,
   environment,
@@ -73,12 +74,18 @@ function buildTagBadgeSvg(
   isOff: boolean,
 ): string {
   const isLight = resolvedTheme === "light" || resolvedTheme === "classic";
-  const lightPalette: Record<CalendarSystem, { bg: string; border: string; text: string }> = {
+  const lightPalette: Record<
+    CalendarSystem,
+    { bg: string; border: string; text: string }
+  > = {
     persian: { bg: "#ecfdf5", border: "#10b981", text: "#047857" },
     islamic: { bg: "#f5f3ff", border: "#8b5cf6", text: "#6d28d9" },
     gregorian: { bg: "#eff6ff", border: "#3b82f6", text: "#1d4ed8" },
   };
-  const darkPalette: Record<CalendarSystem, { bg: string; border: string; text: string }> = {
+  const darkPalette: Record<
+    CalendarSystem,
+    { bg: string; border: string; text: string }
+  > = {
     persian: { bg: "#0f2b22", border: "#10b981", text: "#6ee7b7" },
     islamic: { bg: "#1e1633", border: "#a855f7", text: "#d8b4fe" },
     gregorian: { bg: "#121e33", border: "#3b82f6", text: "#93c5fd" },
@@ -114,24 +121,101 @@ function buildTodayCardsSvg(
   const cardH = 92;
   const gap = 10;
   const footerH = holidayLine ? 38 : 0;
-  const totalH = entries.length * cardH + Math.max(0, entries.length - 1) * gap + footerH + 8;
+  const totalH =
+    entries.length * cardH +
+    Math.max(0, entries.length - 1) * gap +
+    footerH +
+    8;
 
-  const palettes: Record<CalendarSystem, { bg: string; border: string; accent: string; chipBg: string; chipStroke: string; text: string }> = isClassic
+  const palettes: Record<
+    CalendarSystem,
+    {
+      bg: string;
+      border: string;
+      accent: string;
+      chipBg: string;
+      chipStroke: string;
+      text: string;
+    }
+  > = isClassic
     ? {
-        persian: { bg: seasonBg, border: isOff ? "#ef4444" : seasonBorder, accent: seasonAccent, chipBg: "#ffffff", chipStroke: seasonBorder, text: "#18181b" },
-        islamic: { bg: seasonBg, border: isOff ? "#ef4444" : seasonBorder, accent: seasonAccent, chipBg: "#ffffff", chipStroke: seasonBorder, text: "#18181b" },
-        gregorian: { bg: seasonBg, border: isOff ? "#ef4444" : seasonBorder, accent: seasonAccent, chipBg: "#ffffff", chipStroke: seasonBorder, text: "#18181b" },
+        persian: {
+          bg: seasonBg,
+          border: isOff ? "#ef4444" : seasonBorder,
+          accent: seasonAccent,
+          chipBg: "#ffffff",
+          chipStroke: seasonBorder,
+          text: "#18181b",
+        },
+        islamic: {
+          bg: seasonBg,
+          border: isOff ? "#ef4444" : seasonBorder,
+          accent: seasonAccent,
+          chipBg: "#ffffff",
+          chipStroke: seasonBorder,
+          text: "#18181b",
+        },
+        gregorian: {
+          bg: seasonBg,
+          border: isOff ? "#ef4444" : seasonBorder,
+          accent: seasonAccent,
+          chipBg: "#ffffff",
+          chipStroke: seasonBorder,
+          text: "#18181b",
+        },
       }
     : isLight
       ? {
-          persian: { bg: "#fcfbf7", border: isOff ? "#ef4444" : "#10b981", accent: "#059669", chipBg: "#ecfdf5", chipStroke: "#6ee7b7", text: "#18181b" },
-          islamic: { bg: "#fcfbf7", border: isOff ? "#ef4444" : "#8b5cf6", accent: "#6d28d9", chipBg: "#f5f3ff", chipStroke: "#c4b5fd", text: "#18181b" },
-          gregorian: { bg: "#fcfbf7", border: isOff ? "#ef4444" : "#3b82f6", accent: "#1d4ed8", chipBg: "#eff6ff", chipStroke: "#93c5fd", text: "#18181b" },
+          persian: {
+            bg: "#fcfbf7",
+            border: isOff ? "#ef4444" : "#10b981",
+            accent: "#059669",
+            chipBg: "#ecfdf5",
+            chipStroke: "#6ee7b7",
+            text: "#18181b",
+          },
+          islamic: {
+            bg: "#fcfbf7",
+            border: isOff ? "#ef4444" : "#8b5cf6",
+            accent: "#6d28d9",
+            chipBg: "#f5f3ff",
+            chipStroke: "#c4b5fd",
+            text: "#18181b",
+          },
+          gregorian: {
+            bg: "#fcfbf7",
+            border: isOff ? "#ef4444" : "#3b82f6",
+            accent: "#1d4ed8",
+            chipBg: "#eff6ff",
+            chipStroke: "#93c5fd",
+            text: "#18181b",
+          },
         }
       : {
-          persian: { bg: "#0f231e", border: isOff ? "#ef4444" : "#10b981", accent: "#34d399", chipBg: "#131922", chipStroke: "#1f3b34", text: "#ffffff" },
-          islamic: { bg: "#1a142d", border: isOff ? "#ef4444" : "#a855f7", accent: "#c084fc", chipBg: "#131922", chipStroke: "#31244f", text: "#ffffff" },
-          gregorian: { bg: "#111c30", border: isOff ? "#ef4444" : "#3b82f6", accent: "#60a5fa", chipBg: "#131922", chipStroke: "#1e3a5f", text: "#ffffff" },
+          persian: {
+            bg: "#0f231e",
+            border: isOff ? "#ef4444" : "#10b981",
+            accent: "#34d399",
+            chipBg: "#131922",
+            chipStroke: "#1f3b34",
+            text: "#ffffff",
+          },
+          islamic: {
+            bg: "#1a142d",
+            border: isOff ? "#ef4444" : "#a855f7",
+            accent: "#c084fc",
+            chipBg: "#131922",
+            chipStroke: "#31244f",
+            text: "#ffffff",
+          },
+          gregorian: {
+            bg: "#111c30",
+            border: isOff ? "#ef4444" : "#3b82f6",
+            accent: "#60a5fa",
+            chipBg: "#131922",
+            chipStroke: "#1e3a5f",
+            text: "#ffffff",
+          },
         };
 
   const cards = entries
@@ -166,9 +250,13 @@ export default function Command() {
   const language: AppLanguage = prefs.language || "en";
   const numeralStyle: NumeralStyle = prefs.numeralStyle || "auto";
   const themePref: AppTheme = prefs.theme || "auto";
-  const resolvedTheme = resolveEffectiveTheme(themePref, environment.appearance);
+  const resolvedTheme = resolveEffectiveTheme(
+    themePref,
+    environment.appearance,
+  );
   const primaryCalendar: CalendarSystem = prefs.primaryCalendar || "persian";
-  const secondaryCalendar: CalendarSlot = prefs.secondaryCalendar || "gregorian";
+  const secondaryCalendar: CalendarSlot =
+    prefs.secondaryCalendar || "gregorian";
   const tertiaryCalendar: CalendarSlot = prefs.tertiaryCalendar || "islamic";
   const weekendDays: WeekendPreset = prefs.weekendDays || "fri";
   const holidayCountry: CountryCode = prefs.holidayCountry || "IR";
@@ -176,12 +264,20 @@ export default function Command() {
   const defaultViewPref: TodayViewPref = prefs.defaultTodayView || "remember";
 
   const copy = getUiStrings(language);
-  const [view, setView] = useState<TodayViewMode>(defaultViewPref === "cards" ? "cards" : "list");
+  const [view, setView] = useState<TodayViewMode>(
+    defaultViewPref === "cards" ? "cards" : "list",
+  );
   const [now] = useState(() => {
     const d = new Date();
-    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0));
+    return new Date(
+      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0),
+    );
   });
-  const { holidays: extraHolidays } = useHolidaySync(holidayCountry, Boolean(prefs.enableOnlineHolidaySync), holidayYearsForWindow(now));
+  const { holidays: extraHolidays } = useHolidaySync(
+    holidayCountry,
+    Boolean(prefs.enableOnlineHolidaySync),
+    holidayYearsForWindow(now),
+  );
 
   useEffect(() => {
     if (defaultViewPref !== "remember") {
@@ -207,25 +303,39 @@ export default function Command() {
   };
 
   const activeCalendars = useMemo(
-    () => getActiveCalendars(primaryCalendar, secondaryCalendar, tertiaryCalendar),
+    () =>
+      getActiveCalendars(primaryCalendar, secondaryCalendar, tertiaryCalendar),
     [primaryCalendar, secondaryCalendar, tertiaryCalendar],
   );
 
   const entries = useMemo(
     () =>
       activeCalendars.map((cal, idx) =>
-        getLocalizedDateEntry(cal, now, language, hijriOffset, idx === 0 ? numeralStyle : "auto"),
+        getLocalizedDateEntry(
+          cal,
+          now,
+          language,
+          hijriOffset,
+          idx === 0 ? numeralStyle : "auto",
+        ),
       ),
     [activeCalendars, now, language, hijriOffset, numeralStyle],
   );
 
   const todayHolidays = useMemo(
-    () => getHolidaysForMultiDate(now, holidayCountry, hijriOffset, extraHolidays),
+    () =>
+      getHolidaysForMultiDate(now, holidayCountry, hijriOffset, extraHolidays),
     [now, holidayCountry, hijriOffset, extraHolidays],
   );
-  const isOff = todayHolidays.some((h) => h.isHoliday) || isWeekendJsDay(now.getUTCDay(), weekendDays);
+  const isOff =
+    todayHolidays.some((h) => h.isHoliday) ||
+    isWeekendJsDay(now.getUTCDay(), weekendDays);
   const holidayLine = todayHolidays.map((h) => h.title).join(" · ");
-  const palette = getSeasonalPalette(primaryCalendar, entries[0].monthNumber, now);
+  const palette = getSeasonalPalette(
+    primaryCalendar,
+    entries[0].monthNumber,
+    now,
+  );
 
   const combinedCopy = entries.map((e) => e.numericFormatted).join(" | ");
   const combinedFull = entries.map((e) => e.fullFormatted).join("\n");
@@ -251,12 +361,16 @@ export default function Command() {
         title={copy.openCalendar}
         icon={Icon.Calendar}
         shortcut={{ modifiers: ["cmd"], key: "m" }}
-        onAction={() => launchCommand({ name: "calendar-view", type: LaunchType.UserInitiated })}
+        onAction={() =>
+          launchCommand({
+            name: "calendar-view",
+            type: LaunchType.UserInitiated,
+          })
+        }
       />
       <Action
         title={copy.extensionPrefs}
         icon={Icon.Gear}
-        shortcut={{ modifiers: ["cmd"], key: "," }}
         onAction={openExtensionPreferences}
       />
     </ActionPanel.Section>
@@ -276,7 +390,9 @@ export default function Command() {
     return (
       <Detail
         markdown={`![Today](${uri})`}
-        navigationTitle={holidayLine ? `${copy.todayTitle} — ${holidayLine}` : copy.todayTitle}
+        navigationTitle={
+          holidayLine ? `${copy.todayTitle} — ${holidayLine}` : copy.todayTitle
+        }
         actions={
           <ActionPanel>
             <ActionPanel.Section title={copy.copy}>
@@ -285,13 +401,15 @@ export default function Command() {
                   key={entry.calendar}
                   title={`${copy.copyNumeric} ${entry.label} (${entry.numericFormatted})`}
                   icon={Icon.Clipboard}
-                  onAction={() => handleCopy(entry.numericFormatted, entry.numericFormatted)}
+                  onAction={() =>
+                    handleCopy(entry.numericFormatted, entry.numericFormatted)
+                  }
                 />
               ))}
               <Action
                 title={copy.copyAll}
                 icon={Icon.Document}
-                shortcut={{ modifiers: ["cmd", "shift"], key: "c" }}
+                shortcut={Keyboard.Shortcut.Common.Copy}
                 onAction={() => handleCopy(combinedCopy, combinedCopy)}
               />
             </ActionPanel.Section>
@@ -310,7 +428,9 @@ export default function Command() {
 
   return (
     <List
-      navigationTitle={holidayLine ? `${copy.todayTitle} — ${holidayLine}` : copy.todayTitle}
+      navigationTitle={
+        holidayLine ? `${copy.todayTitle} — ${holidayLine}` : copy.todayTitle
+      }
       searchBarPlaceholder={copy.todaySearchPlaceholder}
     >
       {entries.map((entry) => (
@@ -319,22 +439,46 @@ export default function Command() {
           id={entry.calendar}
           title={entry.fullFormatted}
           subtitle={holidayLine || entry.label}
-          icon={{ source: buildTagBadgeSvg(entry.dayFormatted, entry.calendar, resolvedTheme, isOff) }}
-          keywords={[entry.label, entry.monthName, entry.numericFormatted, entry.weekday, holidayLine]}
-          accessories={[{ tag: { value: entry.numericFormatted, color: isOff ? Color.Red : colorMap[entry.calendar] } }]}
+          icon={{
+            source: buildTagBadgeSvg(
+              entry.dayFormatted,
+              entry.calendar,
+              resolvedTheme,
+              isOff,
+            ),
+          }}
+          keywords={[
+            entry.label,
+            entry.monthName,
+            entry.numericFormatted,
+            entry.weekday,
+            holidayLine,
+          ]}
+          accessories={[
+            {
+              tag: {
+                value: entry.numericFormatted,
+                color: isOff ? Color.Red : colorMap[entry.calendar],
+              },
+            },
+          ]}
           actions={
             <ActionPanel>
               <ActionPanel.Section title={entry.label}>
                 <Action
                   title={`${copy.copyNumeric} (${entry.numericFormatted})`}
                   icon={Icon.Clipboard}
-                  onAction={() => handleCopy(entry.numericFormatted, entry.numericFormatted)}
+                  onAction={() =>
+                    handleCopy(entry.numericFormatted, entry.numericFormatted)
+                  }
                 />
                 <Action
                   title={`${copy.copyFull} (${entry.fullFormatted})`}
                   icon={Icon.Document}
                   shortcut={{ modifiers: ["cmd", "shift"], key: "f" }}
-                  onAction={() => handleCopy(entry.fullFormatted, entry.fullFormatted)}
+                  onAction={() =>
+                    handleCopy(entry.fullFormatted, entry.fullFormatted)
+                  }
                 />
                 <Action.Paste
                   title={`${copy.quickPaste} (${entry.numericFormatted})`}
@@ -353,7 +497,14 @@ export default function Command() {
           id="combined-dates"
           title={copy.copyAll}
           subtitle={combinedCopy}
-          icon={{ source: buildTagBadgeSvg(`${entries.length}×`, primaryCalendar, resolvedTheme, false) }}
+          icon={{
+            source: buildTagBadgeSvg(
+              `${entries.length}×`,
+              primaryCalendar,
+              resolvedTheme,
+              false,
+            ),
+          }}
           accessories={[{ tag: { value: combinedCopy, color: Color.Orange } }]}
           actions={
             <ActionPanel>
@@ -365,7 +516,7 @@ export default function Command() {
               <Action
                 title={copy.copyMultiLine}
                 icon={Icon.Document}
-                shortcut={{ modifiers: ["cmd", "shift"], key: "c" }}
+                shortcut={Keyboard.Shortcut.Common.Copy}
                 onAction={() => handleCopy(combinedFull, copy.todayTitle)}
               />
               {sharedActions}
