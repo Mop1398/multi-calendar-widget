@@ -14,6 +14,8 @@ type ExtensionPreferences = {
   "numeralStyle": "auto" | "latin" | "persian" | "arabic",
   /** Visual Theme - Auto-match Raycast appearance, use Classic Seasonal Warm Cream palettes, or force Dark / Light. */
   "theme": "auto" | "classic" | "dark" | "light",
+  /** Calendar Card Font - Choose the font family used for Persian/Arabic SVG calendar cards and day badges (falls back gracefully if not installed). */
+  "cardFont": "system" | "yekan" | "vazir" | "nazanin" | "mitra" | "nastaliq" | "arabic",
   /** Primary Calendar - Main calendar shown first in widgets and as the large center number in monthly calendar cells. */
   "primaryCalendar": "persian" | "islamic" | "gregorian",
   /** Secondary Calendar - Second calendar shown in widgets and bottom-left cell corner (choose None to hide). */
@@ -51,6 +53,8 @@ declare namespace Preferences {
     export type TodayDate = ExtensionPreferences & {
   /** Widget Face - Choose between Status, Big Hero Day, Stats Ring, 4-Day Tiles, Multi-Calendar, or 7-Day Week. */
   "widgetFace": "status" | "hero" | "stats" | "tiles" | "rows" | "week",
+  /** Widget Card Width - Tune text budgets for compact, medium, or wide widget cards so RTL text uses available space without clipping. */
+  "widgetSize": "compact" | "medium" | "wide",
   /** Widget Numerals - Use one numeral style for all calendars and dates in the widget. */
   "widgetNumeralStyle": "inherit" | "auto" | "latin" | "persian" | "arabic",
   /** Widget Primary Calendar - Inherit the extension primary calendar or override it just for the widget. */

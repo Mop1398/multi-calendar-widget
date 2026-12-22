@@ -2,16 +2,15 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "multi-calendar-widget",
   "title": "Multi-Calendar Widget",
-  "description": "View Persian (Jalali), Islamic (Hijri), and Gregorian dates and holidays in customizable widgets and calendars (alpha preview).",
+  "description": "View Persian (Jalali), Islamic (Hijri), and Gregorian dates and holidays in customizable widgets and calendars.",
   "icon": "command-icon.png",
   "author": "developer",
-  "platforms": ["Windows"],
+  "platforms": ["macOS", "Windows"],
   "categories": [
     "Productivity",
     "System"
   ],
   "keywords": [
-    "Calendar Mix",
     "Jalali",
     "Shamsi",
     "Solar Hijri",
@@ -63,6 +62,19 @@
             { "title": "4-Day Tiles (Large Day Numbers)", "value": "tiles" },
             { "title": "Multi-Calendar (Compact Dates)", "value": "rows" },
             { "title": "7-Day Week", "value": "week" }
+          ]
+        },
+        {
+          "name": "widgetSize",
+          "type": "dropdown",
+          "required": false,
+          "title": "Widget Card Width",
+          "description": "Tune text budgets for compact, medium, or wide widget cards so RTL text uses available space without clipping.",
+          "default": "medium",
+          "data": [
+            { "title": "Compact (Quarter / Third)", "value": "compact" },
+            { "title": "Medium (Half)", "value": "medium" },
+            { "title": "Wide (Full)", "value": "wide" }
           ]
         },
         {
@@ -167,6 +179,23 @@
         { "title": "Classic Seasonal (Spring/Summer/Autumn/Winter)", "value": "classic" },
         { "title": "Raycast Obsidian (Dark)", "value": "dark" },
         { "title": "Raycast Crisp (Light)", "value": "light" }
+      ]
+    },
+    {
+      "name": "cardFont",
+      "type": "dropdown",
+      "required": false,
+      "title": "Calendar Card Font",
+      "description": "Choose the font family used for Persian/Arabic SVG calendar cards and day badges (falls back gracefully if not installed).",
+      "default": "system",
+      "data": [
+        { "title": "System Default (Tahoma / Segoe UI / Geeza Pro)", "value": "system" },
+        { "title": "B Yekan (Modern Persian)", "value": "yekan" },
+        { "title": "Vazirmatn / IRANSans", "value": "vazir" },
+        { "title": "B Nazanin (Classic Persian)", "value": "nazanin" },
+        { "title": "B Mitra / B Zar", "value": "mitra" },
+        { "title": "IranNastaliq", "value": "nastaliq" },
+        { "title": "Arabic Modern (Cairo / Amiri)", "value": "arabic" }
       ]
     },
     {
@@ -336,6 +365,7 @@
     "dev": "ray develop",
     "fix-lint": "ray lint --fix",
     "lint": "ray lint",
+    "test": "node --test tests/core.test.mjs",
     "publish": "npx @raycast/api@latest publish"
   }
 }

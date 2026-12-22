@@ -20,6 +20,7 @@ import {
   AppTheme,
   CalendarSlot,
   CalendarSystem,
+  CardFont,
   CountryCode,
   FirstDayOfWeek,
   HolidayEvent,
@@ -36,8 +37,19 @@ import {
   getSeasonInfo,
   getUiStrings,
   isWeekendJsDay,
+  resolveCardFontFamily,
   resolveEffectiveTheme,
   resolvePrimaryYearMonth,
+  sanitizeCalendarSlot,
+  sanitizeCalendarSystem,
+  sanitizeCardFont,
+  sanitizeCountryCode,
+  sanitizeFirstDayOfWeek,
+  sanitizeHijriOffset,
+  sanitizeLanguage,
+  sanitizeNumeralStyle,
+  sanitizeTheme,
+  sanitizeWeekendPreset,
   toSvgDataUri,
 } from "./utils/date";
 import {
@@ -57,6 +69,7 @@ interface Preferences {
   language?: AppLanguage;
   numeralStyle?: NumeralStyle;
   theme?: AppTheme;
+  cardFont?: CardFont;
   primaryCalendar?: CalendarSystem;
   secondaryCalendar?: CalendarSlot;
   tertiaryCalendar?: CalendarSlot;
@@ -130,22 +143,55 @@ function monthEventLines(month: MultiCalendarMonthData, compact: boolean) {
   };
   const holidayLines = wrap(entries.filter((entry) => entry.isHoliday));
   const observanceLines = wrap(entries.filter((entry) => !entry.isHoliday));
-  const visibleObservances = observanceLines.slice(0, compact ? 1 : 2);
+  const moreLabel =
+    month.language === "fa"
+      ? "مناسبت دیگر"
+      : month.language === "ar"
+        ? "مناسبات أخرى"
+        : "more events";
+
+  if (compact) {
+    const visibleObservances = observanceLines.slice(0, 1);
+    const hiddenCount = observanceLines
+      .slice(visibleObservances.length)
+      .flat().length;
+    if (hiddenCount) {
+      visibleObservances.push([
+        { text: `+${digits(hiddenCount)} ${moreLabel}`, isHoliday: false },
+      ]);
+    }
+    return [...holidayLines, ...visibleObservances];
+  }
+
+  // Strictly cap the monthly card footer to 3 lines so the SVG always fits on one screen.
+  const maxTotalLines = 3;
+  const maxObsSlots = Math.max(0, maxTotalLines - holidayLines.length);
+  const allObsCount = observanceLines.flat().length;
+  if (maxObsSlots === 0) {
+    if (allObsCount > 0 && holidayLines.length > 0) {
+      const last = holidayLines[holidayLines.length - 1];
+      last.push({
+        text: `+${digits(allObsCount)} ${moreLabel}`,
+        isHoliday: false,
+      });
+    }
+    return holidayLines.slice(0, maxTotalLines);
+  }
+
+  if (observanceLines.length <= maxObsSlots) {
+    return [...holidayLines, ...observanceLines];
+  }
+
+  const visibleObservances = observanceLines.slice(
+    0,
+    Math.max(0, maxObsSlots - 1),
+  );
   const hiddenCount = observanceLines
     .slice(visibleObservances.length)
     .flat().length;
-  if (hiddenCount) {
-    const more =
-      month.language === "fa"
-        ? "مناسبت دیگر"
-        : month.language === "ar"
-          ? "مناسبات أخرى"
-          : "more events";
-    visibleObservances.push([
-      { text: `+${digits(hiddenCount)} ${more}`, isHoliday: false },
-    ]);
-  }
-  // Every official holiday gets space; additional observances remain available in the day grid/list.
+  visibleObservances.push([
+    { text: `+${digits(hiddenCount)} ${moreLabel}`, isHoliday: false },
+  ]);
   return [...holidayLines, ...visibleObservances];
 }
 
@@ -154,6 +200,7 @@ function buildMultiCalendarCardSvg(
   resolvedTheme: ResolvedTheme,
   weekendDays: WeekendPreset,
   compact: boolean,
+  fontFamily: string,
   isActiveQuarterMonth = false,
 ): string {
   const isClassic = resolvedTheme === "classic";
@@ -174,16 +221,17 @@ function buildMultiCalendarCardSvg(
   const totalW = gridW + padX * 2; // 604px
 
   const topCardY = 2;
-  const headerAreaH = compact ? 46 : 48;
+  const headerAreaH = 44;
   const weekBarY = topCardY + headerAreaH;
-  const weekBarH = compact ? 24 : 26;
-  const gridStartY = weekBarY + weekBarH + 5;
-  const rowGap = compact ? 3.5 : rows >= 6 ? 3 : 4;
-  const rowH = compact ? 34 : rows >= 6 ? 32 : 39;
+  const weekBarH = 24;
+  const gridStartY = weekBarY + weekBarH + 4.5;
+  const isSixRow = rows >= 6;
+  const rowGap = isSixRow ? 3 : 4;
+  const rowH = isSixRow ? 31 : 37;
   const gridH = rows * (rowH + rowGap) - rowGap;
   const eventLines = monthEventLines(monthData, compact);
-  const footerH = eventLines.length ? eventLines.length * 15 + 10 : 0;
-  const totalH = gridStartY + gridH + footerH + (compact ? 8 : 10);
+  const footerH = eventLines.length ? eventLines.length * 14.5 + 7 : 0;
+  const totalH = gridStartY + gridH + footerH + 6;
 
   const surfaceBg = isClassic ? sp.cardBg : isLight ? "#fcfbf7" : "#12151f";
   const cardBorder = isActiveQuarterMonth
@@ -220,9 +268,9 @@ function buildMultiCalendarCardSvg(
   const titleDir = isRtl ? 'direction="rtl"' : 'direction="ltr"';
 
   const titleSvg = `
-    <text x="${sideAlignX}" y="${topCardY + 21}" text-anchor="${sideAnchor}" ${sideDir} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="${subColor}">${escapeXml(sideText)}</text>
-    <text x="${centerX}" y="${topCardY + 21}" text-anchor="middle" ${titleDir} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="${compact ? 16 : 18}" font-weight="800" fill="${titleColor}">${escapeXml(`${monthData.monthName} ${monthData.yearFormatted}`)}</text>
-    ${spanLine ? `<text x="${centerX}" y="${topCardY + 37}" text-anchor="middle" ${titleDir} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="${subColor}">${escapeXml(spanLine)}</text>` : ""}
+    <text x="${sideAlignX}" y="${topCardY + 19}" text-anchor="${sideAnchor}" ${sideDir} font-family="${fontFamily}" font-size="10.5" font-weight="600" fill="${subColor}">${escapeXml(sideText)}</text>
+    <text x="${centerX}" y="${topCardY + 19}" text-anchor="middle" ${titleDir} font-family="${fontFamily}" font-size="17.5" font-weight="800" fill="${titleColor}">${escapeXml(`${monthData.monthName} ${monthData.yearFormatted}`)}</text>
+    ${spanLine ? `<text x="${centerX}" y="${topCardY + 35}" text-anchor="middle" ${titleDir} font-family="${fontFamily}" font-size="10" font-weight="600" fill="${subColor}">${escapeXml(spanLine)}</text>` : ""}
   `;
 
   const weekBarSvg = `
@@ -233,7 +281,7 @@ function buildMultiCalendarCardSvg(
         const isOffCol = isWeekendJsDay(h.jsDay, weekendDays);
         const labelColor = isOffCol ? weekBarWeekendText : weekBarText;
         return `
-          <text x="${cx}" y="${weekBarY + (compact ? 16 : 17)}" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="${labelColor}">${escapeXml(h.label)}</text>
+          <text x="${cx}" y="${weekBarY + 15.5}" text-anchor="middle" font-family="${fontFamily}" font-size="10" font-weight="700" fill="${labelColor}">${escapeXml(h.label)}</text>
         `;
       })
       .join("")}
@@ -302,34 +350,33 @@ function buildMultiCalendarCardSvg(
       const hasCorners = Boolean(
         c.secondaryDayFormatted || c.tertiaryDayFormatted,
       );
-      const isSixRow = !compact && rows >= 6;
       const centerY =
-        y + (hasCorners ? (isSixRow ? 17 : compact ? 18 : 21) : rowH / 2 + 6);
-      const dayFontSize = isSixRow ? 16.5 : compact ? 17.5 : 19.5;
-      const miniFontSize = isSixRow ? 9.5 : 10.5;
-      const bottomY = y + rowH - (isSixRow ? 3.5 : 4.5);
+        y + (hasCorners ? (isSixRow ? 16 : 19.5) : rowH / 2 + 5.5);
+      const dayFontSize = isSixRow ? 16 : 18.5;
+      const miniFontSize = isSixRow ? 9 : 10;
+      const bottomY = y + rowH - (isSixRow ? 3 : 4);
 
       const todayDot =
         isCurrent && c.isToday
-          ? `<circle cx="${x + 8}" cy="${y + 8}" r="2.6" fill="${isClassic ? sp.accentHex : "#10b981"}"/>`
+          ? `<circle cx="${x + 8}" cy="${y + 7.5}" r="2.3" fill="${isClassic ? sp.accentHex : "#10b981"}"/>`
           : "";
       const holDot =
         isCurrent && hasNote && !c.isToday
-          ? `<circle cx="${x + colW - 8}" cy="${y + 8}" r="2.4" fill="${c.isHoliday ? "#ef4444" : "#f59e0b"}"/>`
+          ? `<circle cx="${x + colW - 8}" cy="${y + 7.5}" r="2.3" fill="${c.isHoliday ? "#ef4444" : "#f59e0b"}"/>`
           : "";
 
       return `<g>
         <rect x="${x}" y="${y}" width="${colW}" height="${rowH}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
         ${todayDot}
         ${holDot}
-        <text x="${x + colW / 2}" y="${centerY}" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="${dayFontSize}" font-weight="800" fill="${dayColor}">${escapeXml(c.primaryDayFormatted)}</text>
-        ${c.secondaryDayFormatted ? `<text x="${x + 6}" y="${bottomY}" text-anchor="start" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="${miniFontSize}" font-weight="700" fill="${miniColor}">${escapeXml(c.secondaryDayFormatted)}</text>` : ""}
-        ${c.tertiaryDayFormatted ? `<text x="${x + colW - 6}" y="${bottomY}" text-anchor="end" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="${miniFontSize}" font-weight="700" fill="${miniColor}">${escapeXml(c.tertiaryDayFormatted)}</text>` : ""}
+        <text x="${x + colW / 2}" y="${centerY}" text-anchor="middle" font-family="${fontFamily}" font-size="${dayFontSize}" font-weight="800" fill="${dayColor}">${escapeXml(c.primaryDayFormatted)}</text>
+        ${c.secondaryDayFormatted ? `<text x="${x + 6}" y="${bottomY}" text-anchor="start" font-family="${fontFamily}" font-size="${miniFontSize}" font-weight="700" fill="${miniColor}">${escapeXml(c.secondaryDayFormatted)}</text>` : ""}
+        ${c.tertiaryDayFormatted ? `<text x="${x + colW - 6}" y="${bottomY}" text-anchor="end" font-family="${fontFamily}" font-size="${miniFontSize}" font-weight="700" fill="${miniColor}">${escapeXml(c.tertiaryDayFormatted)}</text>` : ""}
       </g>`;
     })
     .join("");
 
-  const footerY = gridStartY + gridH + 5;
+  const footerY = gridStartY + gridH + 4;
   const footerSvg = eventLines
     .map((line, index) => {
       const spans = line
@@ -338,7 +385,7 @@ function buildMultiCalendarCardSvg(
             `<tspan fill="${entry.isHoliday ? (isLight ? "#b91c1c" : "#fca5a5") : titleColor}">${escapeXml(entry.text)}</tspan>`,
         )
         .join(`<tspan fill="${subColor}"> · </tspan>`);
-      return `<text x="${centerX}" y="${footerY + 12 + index * 15}" text-anchor="middle" ${titleDir} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600">${spans}</text>`;
+      return `<text x="${centerX}" y="${footerY + 11.5 + index * 14.5}" text-anchor="middle" ${titleDir} font-family="${fontFamily}" font-size="10" font-weight="600">${spans}</text>`;
     })
     .join("");
 
@@ -358,6 +405,7 @@ function buildDayTileSvg(
   accentHex: string,
   todayBg: string,
   todayText: string,
+  fontFamily: string,
   weekdayHeader?: string,
 ): string {
   const isClassic = resolvedTheme === "classic";
@@ -416,12 +464,12 @@ function buildDayTileSvg(
       : "";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">
-  ${weekdayHeader ? `<text x="80" y="18" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="${cell.isWeekend ? "#ef4444" : miniColor}">${escapeXml(weekdayHeader)}</text>` : ""}
+  ${weekdayHeader ? `<text x="80" y="18" text-anchor="middle" font-family="${fontFamily}" font-size="17" font-weight="800" fill="${cell.isWeekend ? "#ef4444" : miniColor}">${escapeXml(weekdayHeader)}</text>` : ""}
   <rect x="2" y="${cardY}" width="156" height="${88 - cardY}" rx="12" fill="${bg}" stroke="${border}" stroke-width="${cell.isToday ? "3" : "1.5"}"/>
   ${holDot}
-  <text x="80" y="${weekdayHeader ? 59 : 50}" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="${weekdayHeader ? 32 : 38}" font-weight="800" fill="${dayColor}">${escapeXml(cell.primaryDayFormatted)}</text>
-  ${cell.secondaryDayFormatted ? `<text x="12" y="79" text-anchor="start" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="${miniColor}">${escapeXml(cell.secondaryDayFormatted)}</text>` : ""}
-  ${cell.tertiaryDayFormatted ? `<text x="148" y="79" text-anchor="end" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="${miniColor}">${escapeXml(cell.tertiaryDayFormatted)}</text>` : ""}
+  <text x="80" y="${weekdayHeader ? 56 : 47}" text-anchor="middle" font-family="${fontFamily}" font-size="${weekdayHeader ? 31 : 36}" font-weight="800" fill="${dayColor}">${escapeXml(cell.primaryDayFormatted)}</text>
+  ${cell.secondaryDayFormatted ? `<text x="11" y="81" text-anchor="start" font-family="${fontFamily}" font-size="20" font-weight="800" fill="${miniColor}">${escapeXml(cell.secondaryDayFormatted)}</text>` : ""}
+  ${cell.tertiaryDayFormatted ? `<text x="149" y="81" text-anchor="end" font-family="${fontFamily}" font-size="20" font-weight="800" fill="${miniColor}">${escapeXml(cell.tertiaryDayFormatted)}</text>` : ""}
 </svg>`;
   return toSvgDataUri(svg);
 }
@@ -434,6 +482,7 @@ function buildDayBadgeSvg(
   accentHex: string,
   todayBg: string,
   todayText: string,
+  fontFamily: string,
 ): string {
   const isClassic = resolvedTheme === "classic";
   const isLight = resolvedTheme === "light" || isClassic;
@@ -476,31 +525,57 @@ function buildDayBadgeSvg(
         : "#e2e8f0";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <rect x="3" y="3" width="58" height="58" rx="16" fill="${bg}" stroke="${border}" stroke-width="2.5"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="${text}">${escapeXml(dayFormatted)}</text>
+  <text x="32" y="42" text-anchor="middle" font-family="${fontFamily}" font-size="25" font-weight="800" fill="${text}">${escapeXml(dayFormatted)}</text>
 </svg>`;
   return toSvgDataUri(svg);
 }
 
 export default function CalendarViewCommand() {
   const prefs = getPreferenceValues<Preferences>();
-  const language: AppLanguage = prefs.language || "en";
-  const numeralStyle: NumeralStyle = prefs.numeralStyle || "auto";
-  const themePref: AppTheme = prefs.theme || "auto";
+  const language: AppLanguage = sanitizeLanguage(prefs.language);
+  const numeralStyle: NumeralStyle = sanitizeNumeralStyle(prefs.numeralStyle);
+  const themePref: AppTheme = sanitizeTheme(prefs.theme);
   const resolvedTheme = resolveEffectiveTheme(
     themePref,
     environment.appearance,
   );
-  const primaryCalendar: CalendarSystem = prefs.primaryCalendar || "persian";
-  const secondaryCalendar: CalendarSlot =
-    prefs.secondaryCalendar || "gregorian";
-  const tertiaryCalendar: CalendarSlot = prefs.tertiaryCalendar || "islamic";
-  const firstDayOfWeek: FirstDayOfWeek = prefs.firstDayOfWeek || "saturday";
-  const weekendDays: WeekendPreset = prefs.weekendDays || "fri";
-  const holidayCountry: CountryCode = prefs.holidayCountry || "IR";
+  const fontFamily = resolveCardFontFamily(sanitizeCardFont(prefs.cardFont));
+  const primaryCalendar: CalendarSystem = sanitizeCalendarSystem(
+    prefs.primaryCalendar,
+  );
+  const secondaryCalendar: CalendarSlot = sanitizeCalendarSlot(
+    prefs.secondaryCalendar,
+    "gregorian",
+  );
+  const tertiaryCalendar: CalendarSlot = sanitizeCalendarSlot(
+    prefs.tertiaryCalendar,
+    "islamic",
+  );
+  const firstDayOfWeek: FirstDayOfWeek = sanitizeFirstDayOfWeek(
+    prefs.firstDayOfWeek,
+  );
+  const weekendDays: WeekendPreset = sanitizeWeekendPreset(prefs.weekendDays);
+  const holidayCountry: CountryCode = sanitizeCountryCode(prefs.holidayCountry);
   const enableOnlineSync = Boolean(prefs.enableOnlineHolidaySync);
+  const validCalendarViews = new Set<CalendarViewMode>([
+    "table",
+    "season",
+    "grid",
+    "split",
+    "list",
+  ]);
   const defaultViewPref: CalendarViewPref =
-    prefs.defaultCalendarView || "remember";
-  const hijriOffset = parseInt(prefs.hijriOffset || "0", 10) || 0;
+    typeof prefs.defaultCalendarView === "string" &&
+    validCalendarViews.has(prefs.defaultCalendarView as CalendarViewMode)
+      ? (prefs.defaultCalendarView as CalendarViewMode)
+      : "remember";
+  const hijriOffset = sanitizeHijriOffset(prefs.hijriOffset);
+  const yearBounds =
+    primaryCalendar === "persian"
+      ? { min: 1200, max: 1600 }
+      : primaryCalendar === "islamic"
+        ? { min: 1300, max: 1600 }
+        : { min: 1900, max: 2200 };
 
   const copy = getUiStrings(language);
   const initialYm = resolvePrimaryYearMonth(
@@ -654,7 +729,8 @@ export default function CalendarViewCommand() {
 
   const handlePrevMonth = () => {
     if (currentMonth === 1) {
-      setCurrentYear((y) => y - 1);
+      if (currentYear <= yearBounds.min) return;
+      setCurrentYear((y) => Math.max(yearBounds.min, y - 1));
       setCurrentMonth(12);
     } else {
       setCurrentMonth((m) => m - 1);
@@ -663,7 +739,8 @@ export default function CalendarViewCommand() {
 
   const handleNextMonth = () => {
     if (currentMonth === 12) {
-      setCurrentYear((y) => y + 1);
+      if (currentYear >= yearBounds.max) return;
+      setCurrentYear((y) => Math.min(yearBounds.max, y + 1));
       setCurrentMonth(1);
     } else {
       setCurrentMonth((m) => m + 1);
@@ -701,7 +778,9 @@ export default function CalendarViewCommand() {
         title: failedYears.length ? copy.syncFailed : copy.syncSuccess,
         message: failedYears.length
           ? `${holidayCountry} • ${failedYears.join(", ")}`
-          : `${holidayCountry} • ${requestedYears[0]}–${requestedYears[requestedYears.length - 1]}`,
+          : requestedYears.length > 0
+            ? `${holidayCountry} • ${requestedYears[0]}–${requestedYears[requestedYears.length - 1]}`
+            : holidayCountry,
       });
     } catch (err) {
       await showToast({
@@ -731,19 +810,28 @@ export default function CalendarViewCommand() {
         <Action
           title={copy.goToToday}
           icon={Icon.Calendar}
-          shortcut={{ modifiers: ["cmd"], key: "t" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "t" },
+            Windows: { modifiers: ["ctrl"], key: "t" },
+          }}
           onAction={handleResetToday}
         />
         <Action
           title={copy.nextMonth}
           icon={Icon.ArrowRight}
-          shortcut={{ modifiers: ["cmd"], key: "]" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "]" },
+            Windows: { modifiers: ["ctrl"], key: "]" },
+          }}
           onAction={handleNextMonth}
         />
         <Action
           title={copy.prevMonth}
           icon={Icon.ArrowLeft}
-          shortcut={{ modifiers: ["cmd"], key: "[" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "[" },
+            Windows: { modifiers: ["ctrl"], key: "[" },
+          }}
           onAction={handlePrevMonth}
         />
       </ActionPanel.Section>
@@ -751,38 +839,56 @@ export default function CalendarViewCommand() {
         <Action
           title={copy.viewMonthly}
           icon={Icon.Calendar}
-          shortcut={{ modifiers: ["cmd"], key: "1" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "1" },
+            Windows: { modifiers: ["ctrl"], key: "1" },
+          }}
           onAction={() => changeViewMode("table")}
         />
         <Action
           title={copy.viewQuarter}
           icon={Icon.Sun}
-          shortcut={{ modifiers: ["cmd"], key: "2" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "2" },
+            Windows: { modifiers: ["ctrl"], key: "2" },
+          }}
           onAction={() => changeViewMode("season")}
         />
         <Action
           title={copy.viewGrid}
           icon={Icon.AppWindowGrid3x3}
-          shortcut={{ modifiers: ["cmd"], key: "3" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "3" },
+            Windows: { modifiers: ["ctrl"], key: "3" },
+          }}
           onAction={() => changeViewMode("grid")}
         />
         <Action
           title={copy.viewSplit}
           icon={Icon.Sidebar}
-          shortcut={{ modifiers: ["cmd"], key: "4" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "4" },
+            Windows: { modifiers: ["ctrl"], key: "4" },
+          }}
           onAction={() => changeViewMode("split")}
         />
         <Action
           title={copy.viewList}
           icon={Icon.List}
-          shortcut={{ modifiers: ["cmd"], key: "5" }}
+          shortcut={{
+            macOS: { modifiers: ["cmd"], key: "5" },
+            Windows: { modifiers: ["ctrl"], key: "5" },
+          }}
           onAction={() => changeViewMode("list")}
         />
         {viewMode === "table" && (
           <Action
             title={showSidebar ? copy.hideInfoPanel : copy.showInfoPanel}
             icon={Icon.Info}
-            shortcut={{ modifiers: ["cmd"], key: "m" }}
+            shortcut={{
+              macOS: { modifiers: ["cmd"], key: "m" },
+              Windows: { modifiers: ["ctrl"], key: "m" },
+            }}
             onAction={() => setShowSidebar((prev) => !prev)}
           />
         )}
@@ -834,6 +940,7 @@ export default function CalendarViewCommand() {
       resolvedTheme,
       weekendDays,
       false,
+      fontFamily,
     );
     return (
       <Detail
@@ -892,7 +999,7 @@ export default function CalendarViewCommand() {
     const cardsMd = quarterMonths
       .map(
         (m) =>
-          `![${m.monthName}](${buildMultiCalendarCardSvg(m, resolvedTheme, weekendDays, true, m.month === currentMonth)})`,
+          `![${m.monthName}](${buildMultiCalendarCardSvg(m, resolvedTheme, weekendDays, true, fontFamily, m.month === currentMonth)})`,
       )
       .join("\n\n");
     return (
@@ -917,10 +1024,13 @@ export default function CalendarViewCommand() {
     const selectedCell =
       orderedCells.find((cell) => dateId(cell) === selectedGridDate) ??
       monthData.days.find((cell) => cell.isToday) ??
-      monthData.days[0];
-    const selectedId = dateId(selectedCell);
-    const selectedTitle = `${selectedCell.weekdayLabel} ${selectedCell.primaryDayFormatted}`;
-    const selectedNavTitle = selectedCell.holidaySummary
+      monthData.days[0] ??
+      orderedCells[0];
+    const selectedId = selectedCell ? dateId(selectedCell) : undefined;
+    const selectedTitle = selectedCell
+      ? `${selectedCell.weekdayLabel} ${selectedCell.primaryDayFormatted}`
+      : `${monthData.monthName} ${monthData.yearFormatted}`;
+    const selectedNavTitle = selectedCell?.holidaySummary
       ? `${selectedTitle} • ${selectedCell.holidaySummary}`
       : `${monthData.monthName} ${monthData.yearFormatted} • ${selectedTitle}`;
 
@@ -937,7 +1047,11 @@ export default function CalendarViewCommand() {
         searchBarAccessory={renderViewDropdown("grid")}
       >
         <Grid.Section
-          title={`${monthData.monthName} ${monthData.yearFormatted}`}
+          title={
+            selectedCell?.holidaySummary
+              ? `${monthData.monthName} ${monthData.yearFormatted}  •  ${selectedCell.isHoliday ? "🔴 " : ""}${selectedCell.holidaySummary}`
+              : `${monthData.monthName} ${monthData.yearFormatted}`
+          }
         >
           {orderedCells.map((cell, idx) => {
             const tileUri = buildDayTileSvg(
@@ -946,6 +1060,7 @@ export default function CalendarViewCommand() {
               monthData.seasonPalette.accentHex,
               monthData.seasonPalette.todayBg,
               monthData.seasonPalette.todayText,
+              fontFamily,
               idx < 7 ? orderedHeaders[idx].label : undefined,
             );
             const summary = [
@@ -961,11 +1076,6 @@ export default function CalendarViewCommand() {
                   value: { source: tileUri },
                   tooltip: cell.holidaySummary || cell.weekdayLabel,
                 }}
-                title={
-                  dateId(cell) === selectedId
-                    ? cell.holidaySummary || undefined
-                    : undefined
-                }
                 keywords={[
                   cell.primaryDayFormatted,
                   cell.weekdayLabel,
@@ -1040,6 +1150,7 @@ export default function CalendarViewCommand() {
                     monthData.seasonPalette.accentHex,
                     monthData.seasonPalette.todayBg,
                     monthData.seasonPalette.todayText,
+                    fontFamily,
                   ),
                 }}
                 keywords={[
@@ -1153,6 +1264,7 @@ export default function CalendarViewCommand() {
                   monthData.seasonPalette.accentHex,
                   monthData.seasonPalette.todayBg,
                   monthData.seasonPalette.todayText,
+                  fontFamily,
                 ),
               }}
               accessories={accessories}

@@ -32,8 +32,14 @@ function yearCacheKey(country: CountryCode, year: number): string {
 }
 
 export function holidayYearsForWindow(start: Date, end = start): number[] {
-  const first = start.getUTCFullYear();
-  const last = end.getUTCFullYear();
+  const safeStart =
+    start instanceof Date && !Number.isNaN(start.getTime())
+      ? start
+      : new Date();
+  const safeEnd =
+    end instanceof Date && !Number.isNaN(end.getTime()) ? end : safeStart;
+  const first = safeStart.getUTCFullYear();
+  const last = Math.max(first, safeEnd.getUTCFullYear());
   return Array.from({ length: last - first + 1 }, (_, index) => first + index);
 }
 
@@ -53,9 +59,11 @@ async function readYear(
     if (stored) {
       const cached = JSON.parse(stored) as CachedYear;
       if (
+        cached &&
         typeof cached.updatedAt === "number" &&
         cached.holidays &&
-        typeof cached.holidays === "object"
+        typeof cached.holidays === "object" &&
+        !Array.isArray(cached.holidays)
       )
         return cached;
     }
@@ -63,8 +71,12 @@ async function readYear(
     const legacy = await LocalStorage.getItem<string>(
       `nager-holidays-${country}-${year}`,
     );
-    if (legacy)
-      return { updatedAt: 0, holidays: JSON.parse(legacy) as HolidayMap };
+    if (legacy) {
+      const parsed = JSON.parse(legacy) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return { updatedAt: 0, holidays: parsed as HolidayMap };
+      }
+    }
   } catch {
     // A malformed cache should not prevent the built-in holiday calendar from loading.
   }
@@ -133,10 +145,14 @@ export async function syncHolidayYears(
       }
       try {
         const holidays = await fetchYear(country, year);
-        await LocalStorage.setItem(
-          yearCacheKey(country, year),
-          JSON.stringify({ updatedAt: Date.now(), holidays }),
-        );
+        try {
+          await LocalStorage.setItem(
+            yearCacheKey(country, year),
+            JSON.stringify({ updatedAt: Date.now(), holidays }),
+          );
+        } catch {
+          // Storage quota/errors should not discard already-fetched holiday data.
+        }
         return { year, holidays, failed: false };
       } catch {
         return { year, holidays: cached?.holidays ?? {}, failed: true };
@@ -168,7 +184,12 @@ export function useHolidaySync(
   useEffect(() => {
     if (!supported) return;
     let active = true;
-    const requestedYears = yearsKey.split(",").map(Number);
+    const requestedYears = yearsKey
+      .split(",")
+      .filter(Boolean)
+      .map(Number)
+      .filter((year) => Number.isFinite(year) && year > 0);
+    if (requestedYears.length === 0) return;
     // Render stored holidays first, then refresh older data in the background.
     async function load() {
       const cached = await Promise.all(

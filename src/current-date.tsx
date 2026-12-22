@@ -22,17 +22,29 @@ import {
   AppTheme,
   CalendarSlot,
   CalendarSystem,
+  CardFont,
   CountryCode,
   NumeralStyle,
   ResolvedTheme,
   WeekendPreset,
   escapeXml,
   getHolidaysForMultiDate,
+  getLocalTodayUtcNoon,
   getLocalizedDateEntry,
   getSeasonalPalette,
   getUiStrings,
   isWeekendJsDay,
+  resolveCardFontFamily,
   resolveEffectiveTheme,
+  sanitizeCalendarSlot,
+  sanitizeCalendarSystem,
+  sanitizeCardFont,
+  sanitizeCountryCode,
+  sanitizeHijriOffset,
+  sanitizeLanguage,
+  sanitizeNumeralStyle,
+  sanitizeTheme,
+  sanitizeWeekendPreset,
   toSvgDataUri,
 } from "./utils/date";
 import { holidayYearsForWindow, useHolidaySync } from "./utils/holiday-cache";
@@ -46,6 +58,7 @@ interface Preferences {
   language?: AppLanguage;
   numeralStyle?: NumeralStyle;
   theme?: AppTheme;
+  cardFont?: CardFont;
   primaryCalendar?: CalendarSystem;
   secondaryCalendar?: CalendarSlot;
   tertiaryCalendar?: CalendarSlot;
@@ -72,6 +85,7 @@ function buildTagBadgeSvg(
   cal: CalendarSystem,
   resolvedTheme: ResolvedTheme,
   isOff: boolean,
+  fontFamily: string,
 ): string {
   const isLight = resolvedTheme === "light" || resolvedTheme === "classic";
   const lightPalette: Record<
@@ -100,7 +114,7 @@ function buildTagBadgeSvg(
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <rect x="3" y="3" width="58" height="58" rx="16" fill="${pal.bg}" stroke="${pal.border}" stroke-width="2.5"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="${pal.text}">${escapeXml(label)}</text>
+  <text x="32" y="42" text-anchor="middle" font-family="${fontFamily}" font-size="24" font-weight="800" fill="${pal.text}">${escapeXml(label)}</text>
 </svg>`;
   return toSvgDataUri(svg);
 }
@@ -114,14 +128,17 @@ function buildTodayCardsSvg(
   seasonAccent: string,
   holidayLine: string,
   isOff: boolean,
+  fontFamily: string,
 ): string {
   const isClassic = resolvedTheme === "classic";
   const isLight = resolvedTheme === "light" || isClassic;
   const isRtl = language !== "en";
   const cardH = 92;
   const gap = 10;
+  const cardsStartY = 4;
   const footerH = holidayLine ? 38 : 0;
   const totalH =
+    cardsStartY +
     entries.length * cardH +
     Math.max(0, entries.length - 1) * gap +
     footerH +
@@ -220,7 +237,7 @@ function buildTodayCardsSvg(
 
   const cards = entries
     .map((entry, idx) => {
-      const y = 4 + idx * (cardH + gap);
+      const y = cardsStartY + idx * (cardH + gap);
       const pal = palettes[entry.calendar];
       const chipX = isRtl ? 20 : 458;
       const textX = isRtl ? 592 : 24;
@@ -228,17 +245,17 @@ function buildTodayCardsSvg(
       return `<g>
         <rect x="2" y="${y}" width="612" height="${cardH}" rx="15" fill="${pal.bg}" stroke="${pal.border}" stroke-width="1.6"/>
         <rect x="${chipX}" y="${y + 18}" width="136" height="28" rx="8" fill="${pal.chipBg}" stroke="${pal.chipStroke}" stroke-width="1"/>
-        <text x="${chipX + 68}" y="${y + 37}" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="${pal.text}">${escapeXml(entry.numericFormatted)}</text>
-        <text x="${textX}" y="${y + 35}" text-anchor="start" ${dirAttr} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="${pal.accent}">${escapeXml(entry.label)}</text>
-        <text x="${textX}" y="${y + 66}" text-anchor="start" ${dirAttr} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="${pal.text}">${escapeXml(entry.fullFormatted)}</text>
+        <text x="${chipX + 68}" y="${y + 37}" text-anchor="middle" font-family="${fontFamily}" font-size="13" font-weight="700" fill="${pal.text}">${escapeXml(entry.numericFormatted)}</text>
+        <text x="${textX}" y="${y + 35}" text-anchor="start" ${dirAttr} font-family="${fontFamily}" font-size="12" font-weight="700" fill="${pal.accent}">${escapeXml(entry.label)}</text>
+        <text x="${textX}" y="${y + 66}" text-anchor="start" ${dirAttr} font-family="${fontFamily}" font-size="21" font-weight="800" fill="${pal.text}">${escapeXml(entry.fullFormatted)}</text>
       </g>`;
     })
     .join("");
 
-  const footerY = 4 + entries.length * (cardH + gap);
+  const footerY = cardsStartY + entries.length * (cardH + gap);
   const footerSvg = holidayLine
     ? `<rect x="2" y="${footerY}" width="612" height="30" rx="10" fill="${isLight ? "#fff1f2" : "#2d151d"}" stroke="#ef4444" stroke-opacity="0.5" stroke-width="1"/>
-       <text x="308" y="${footerY + 20}" text-anchor="middle" ${isRtl ? 'direction="rtl"' : 'direction="ltr"'} font-family="Tahoma, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="${isLight ? "#be123c" : "#fda4af"}">${escapeXml(holidayLine)}</text>`
+       <text x="308" y="${footerY + 20}" text-anchor="middle" ${isRtl ? 'direction="rtl"' : 'direction="ltr"'} font-family="${fontFamily}" font-size="12" font-weight="700" fill="${isLight ? "#be123c" : "#fda4af"}">${escapeXml(holidayLine)}</text>`
     : "";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="616" height="${totalH}" viewBox="0 0 616 ${totalH}">${cards}${footerSvg}</svg>`;
@@ -247,32 +264,38 @@ function buildTodayCardsSvg(
 
 export default function Command() {
   const prefs = getPreferenceValues<Preferences>();
-  const language: AppLanguage = prefs.language || "en";
-  const numeralStyle: NumeralStyle = prefs.numeralStyle || "auto";
-  const themePref: AppTheme = prefs.theme || "auto";
+  const language: AppLanguage = sanitizeLanguage(prefs.language);
+  const numeralStyle: NumeralStyle = sanitizeNumeralStyle(prefs.numeralStyle);
+  const themePref: AppTheme = sanitizeTheme(prefs.theme);
   const resolvedTheme = resolveEffectiveTheme(
     themePref,
     environment.appearance,
   );
-  const primaryCalendar: CalendarSystem = prefs.primaryCalendar || "persian";
-  const secondaryCalendar: CalendarSlot =
-    prefs.secondaryCalendar || "gregorian";
-  const tertiaryCalendar: CalendarSlot = prefs.tertiaryCalendar || "islamic";
-  const weekendDays: WeekendPreset = prefs.weekendDays || "fri";
-  const holidayCountry: CountryCode = prefs.holidayCountry || "IR";
-  const hijriOffset = parseInt(prefs.hijriOffset || "0", 10) || 0;
-  const defaultViewPref: TodayViewPref = prefs.defaultTodayView || "remember";
+  const fontFamily = resolveCardFontFamily(sanitizeCardFont(prefs.cardFont));
+  const primaryCalendar: CalendarSystem = sanitizeCalendarSystem(
+    prefs.primaryCalendar,
+  );
+  const secondaryCalendar: CalendarSlot = sanitizeCalendarSlot(
+    prefs.secondaryCalendar,
+    "gregorian",
+  );
+  const tertiaryCalendar: CalendarSlot = sanitizeCalendarSlot(
+    prefs.tertiaryCalendar,
+    "islamic",
+  );
+  const weekendDays: WeekendPreset = sanitizeWeekendPreset(prefs.weekendDays);
+  const holidayCountry: CountryCode = sanitizeCountryCode(prefs.holidayCountry);
+  const hijriOffset = sanitizeHijriOffset(prefs.hijriOffset);
+  const defaultViewPref: TodayViewPref =
+    prefs.defaultTodayView === "list" || prefs.defaultTodayView === "cards"
+      ? prefs.defaultTodayView
+      : "remember";
 
   const copy = getUiStrings(language);
   const [view, setView] = useState<TodayViewMode>(
     defaultViewPref === "cards" ? "cards" : "list",
   );
-  const [now] = useState(() => {
-    const d = new Date();
-    return new Date(
-      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0),
-    );
-  });
+  const [now] = useState(() => getLocalTodayUtcNoon());
   const { holidays: extraHolidays } = useHolidaySync(
     holidayCountry,
     Boolean(prefs.enableOnlineHolidaySync),
@@ -354,13 +377,19 @@ export default function Command() {
       <Action
         title={view === "list" ? copy.switchToCards : copy.switchToList}
         icon={view === "list" ? Icon.Sidebar : Icon.List}
-        shortcut={{ modifiers: ["cmd"], key: "d" }}
+        shortcut={{
+          macOS: { modifiers: ["cmd"], key: "d" },
+          Windows: { modifiers: ["ctrl"], key: "d" },
+        }}
         onAction={() => changeView(view === "list" ? "cards" : "list")}
       />
       <Action
         title={copy.openCalendar}
         icon={Icon.Calendar}
-        shortcut={{ modifiers: ["cmd"], key: "m" }}
+        shortcut={{
+          macOS: { modifiers: ["cmd"], key: "m" },
+          Windows: { modifiers: ["ctrl"], key: "m" },
+        }}
         onAction={() =>
           launchCommand({
             name: "calendar-view",
@@ -386,6 +415,7 @@ export default function Command() {
       palette.accentHex,
       holidayLine,
       isOff,
+      fontFamily,
     );
     return (
       <Detail
@@ -445,6 +475,7 @@ export default function Command() {
               entry.calendar,
               resolvedTheme,
               isOff,
+              fontFamily,
             ),
           }}
           keywords={[
@@ -475,7 +506,10 @@ export default function Command() {
                 <Action
                   title={`${copy.copyFull} (${entry.fullFormatted})`}
                   icon={Icon.Document}
-                  shortcut={{ modifiers: ["cmd", "shift"], key: "f" }}
+                  shortcut={{
+                    macOS: { modifiers: ["cmd", "shift"], key: "f" },
+                    Windows: { modifiers: ["ctrl", "shift"], key: "f" },
+                  }}
                   onAction={() =>
                     handleCopy(entry.fullFormatted, entry.fullFormatted)
                   }
@@ -483,7 +517,10 @@ export default function Command() {
                 <Action.Paste
                   title={`${copy.quickPaste} (${entry.numericFormatted})`}
                   content={entry.numericFormatted}
-                  shortcut={{ modifiers: ["cmd", "shift"], key: "v" }}
+                  shortcut={{
+                    macOS: { modifiers: ["cmd", "shift"], key: "v" },
+                    Windows: { modifiers: ["ctrl", "shift"], key: "v" },
+                  }}
                 />
               </ActionPanel.Section>
               {sharedActions}
@@ -503,6 +540,7 @@ export default function Command() {
               primaryCalendar,
               resolvedTheme,
               false,
+              fontFamily,
             ),
           }}
           accessories={[{ tag: { value: combinedCopy, color: Color.Orange } }]}
