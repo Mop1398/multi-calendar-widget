@@ -5,10 +5,20 @@ export type CalendarSystem = "persian" | "islamic" | "gregorian";
 export type CalendarSlot = CalendarSystem | "none";
 export type AppLanguage = "en" | "fa" | "ar";
 export type WidgetSize = "compact" | "medium" | "wide";
-export type NumeralStyle = "auto" | "latin" | "persian" | "arabic";
+export type WidgetClickAction = "calendar" | "today" | "copy";
+export type NumeralStyle = "auto" | "calendar" | "latin" | "persian" | "arabic";
 export type AppTheme = "auto" | "classic" | "light" | "dark";
 export type CardFont =
-  "system" | "yekan" | "vazir" | "nazanin" | "mitra" | "nastaliq" | "arabic";
+  | "vazir"
+  | "system"
+  | "yekan"
+  | "nazanin"
+  | "mitra"
+  | "nastaliq"
+  | "noto-arabic"
+  | "ibm-arabic"
+  | "tajawal"
+  | "arabic";
 export type ResolvedTheme = "classic" | "light" | "dark";
 export type SeasonKey = "spring" | "summer" | "autumn" | "winter";
 export type CountryCode =
@@ -172,6 +182,7 @@ const VALID_CALENDARS = new Set<CalendarSystem>([
 ]);
 const VALID_NUMERALS = new Set<NumeralStyle>([
   "auto",
+  "calendar",
   "latin",
   "persian",
   "arabic",
@@ -302,20 +313,39 @@ export function sanitizeWidgetSize(
 }
 
 const VALID_CARD_FONTS = new Set<CardFont>([
+  "vazir",
   "system",
   "yekan",
-  "vazir",
   "nazanin",
   "mitra",
   "nastaliq",
+  "noto-arabic",
+  "ibm-arabic",
+  "tajawal",
   "arabic",
 ]);
 
 export function sanitizeCardFont(
   value: unknown,
-  fallback: CardFont = "system",
+  fallback: CardFont = "vazir",
 ): CardFont {
   return typeof value === "string" && VALID_CARD_FONTS.has(value as CardFont)
     ? (value as CardFont)
+    : fallback;
+}
+
+const VALID_WIDGET_CLICK_ACTIONS = new Set<WidgetClickAction>([
+  "calendar",
+  "today",
+  "copy",
+]);
+
+export function sanitizeWidgetClickAction(
+  value: unknown,
+  fallback: WidgetClickAction = "calendar",
+): WidgetClickAction {
+  return typeof value === "string" &&
+    VALID_WIDGET_CLICK_ACTIONS.has(value as WidgetClickAction)
+    ? (value as WidgetClickAction)
     : fallback;
 }

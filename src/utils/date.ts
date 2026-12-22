@@ -49,21 +49,27 @@ function buildMultiCell(
     dayDate,
     language,
     hijriOffset,
-    primaryCalendar === "persian" ? numeralStyle : "auto",
+    numeralStyle === "calendar" || primaryCalendar === "persian"
+      ? numeralStyle
+      : "auto",
   );
   const i = getLocalizedDateEntry(
     "islamic",
     dayDate,
     language,
     hijriOffset,
-    primaryCalendar === "islamic" ? numeralStyle : "auto",
+    numeralStyle === "calendar" || primaryCalendar === "islamic"
+      ? numeralStyle
+      : "auto",
   );
   const g = getLocalizedDateEntry(
     "gregorian",
     dayDate,
     language,
     hijriOffset,
-    primaryCalendar === "gregorian" ? numeralStyle : "auto",
+    numeralStyle === "calendar" || primaryCalendar === "gregorian"
+      ? numeralStyle
+      : "auto",
   );
 
   const byCal = { persian: p, islamic: i, gregorian: g };
@@ -124,22 +130,25 @@ function formatCalendarSpan(
   endDate: Date,
   language: AppLanguage,
   hijriOffset: number,
+  numeralStyle: NumeralStyle = "auto",
 ): string {
   if (cal === "none" || cal === primaryCalendar || cal === excludeOther)
     return "";
+  const spanNumeralStyle: NumeralStyle =
+    numeralStyle === "calendar" ? "calendar" : "auto";
   const start = getLocalizedDateEntry(
     cal,
     startDate,
     language,
     hijriOffset,
-    "auto",
+    spanNumeralStyle,
   );
   const end = getLocalizedDateEntry(
     cal,
     endDate,
     language,
     hijriOffset,
-    "auto",
+    spanNumeralStyle,
   );
   if (start.monthNumber === end.monthNumber && start.year === end.year) {
     return `${start.monthName} ${end.yearFormatted}`;
@@ -300,7 +309,12 @@ export function generateMultiCalendarMonth(
     yearFormatted:
       primaryCalendar === "gregorian" && numeralStyle === "auto"
         ? String(resolvedYear)
-        : formatDigitsWithStyle(resolvedYear, numeralStyle, language),
+        : formatDigitsWithStyle(
+            resolvedYear,
+            numeralStyle,
+            language,
+            primaryCalendar,
+          ),
     month: safeMonth,
     monthName: getMonthNameForCalendar(primaryCalendar, safeMonth, language),
     totalDays,
@@ -312,6 +326,7 @@ export function generateMultiCalendarMonth(
       endDate,
       language,
       hijriOffset,
+      numeralStyle,
     ),
     tertiarySpan: formatCalendarSpan(
       tertiaryCalendar,
@@ -321,6 +336,7 @@ export function generateMultiCalendarMonth(
       endDate,
       language,
       hijriOffset,
+      numeralStyle,
     ),
     seasonKey,
     seasonPalette,

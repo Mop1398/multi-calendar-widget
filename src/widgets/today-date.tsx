@@ -2,16 +2,15 @@ import {
   Widget,
   ActionPanel,
   Action,
+  Clipboard,
   Color,
   Icon,
   environment,
   getPreferenceValues,
-  openCommandPreferences,
-  openExtensionPreferences,
   launchCommand,
   LaunchType,
 } from "@raycast/api";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AppLanguage,
   CalendarSlot,
@@ -22,6 +21,7 @@ import {
   LocalizedDateEntry,
   NumeralStyle,
   WeekendPreset,
+  WidgetClickAction,
   WidgetSize,
   bidiIsolateLtr,
   bidiIsolateRtl,
@@ -44,6 +44,7 @@ import {
   sanitizeLanguage,
   sanitizeNumeralStyle,
   sanitizeWeekendPreset,
+  sanitizeWidgetClickAction,
   sanitizeWidgetSize,
   truncateLogical,
 } from "../utils/date";
@@ -76,7 +77,9 @@ interface WidgetPreferences {
   holidayCountry?: CountryCode;
   enableOnlineHolidaySync?: boolean;
   widgetFace?: WidgetFace;
+  widgetClickAction?: WidgetClickAction;
   widgetSize?: WidgetSize;
+  widgetHideRowAccessories?: boolean;
   widgetPrimaryCalendar?: WidgetCalendarOverride;
   widgetSecondaryCalendar?: WidgetSlotOverride;
   widgetTertiaryCalendar?: WidgetSlotOverride;
@@ -201,7 +204,9 @@ export default function TodayDateWidget() {
   const holidayCountry = sanitizeCountryCode(prefs.holidayCountry);
   const hijriOffset = sanitizeHijriOffset(prefs.hijriOffset);
   const widgetFace = sanitizeWidgetFace(prefs.widgetFace);
+  const clickAction = sanitizeWidgetClickAction(prefs.widgetClickAction);
   const widgetSize = sanitizeWidgetSize(prefs.widgetSize);
+  const hideRowAccessories = Boolean(prefs.widgetHideRowAccessories);
   const fontFamily = resolveCardFontFamily(sanitizeCardFont(prefs.cardFont));
   const budgets = getBudgets(widgetSize, isRtl);
   const activeCalendars = getOrderedActiveCalendars(
@@ -211,6 +216,9 @@ export default function TodayDateWidget() {
   );
   const copy = getUiStrings(language);
   const [clockNow, setClockNow] = useState<Date>(() => new Date());
+  const [copiedFeedback, setCopiedFeedback] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     if (widgetFace !== "tiles") return;
     const timer = setInterval(() => {
@@ -218,6 +226,12 @@ export default function TodayDateWidget() {
     }, 1000);
     return () => clearInterval(timer);
   }, [widgetFace]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
   const todayUtc = getLocalTodayUtcNoon(clockNow);
   const { holidays: extraHolidays, isLoading: isLoadingHolidays } =
     useHolidaySync(
@@ -311,74 +325,136 @@ export default function TodayDateWidget() {
     return lines.join("\n");
   };
 
-  const openCalendar = () => {
-    void launchCommand({
-      name: "calendar-view",
-      type: LaunchType.UserInitiated,
-    }).catch(() => {});
+  const openCalendar = async () => {
+    try {
+      await launchCommand({
+        name: "calendar-view",
+        type: LaunchType.UserInitiated,
+      });
+    } catch (error) {
+      console.error("Failed to open calendar-view from widget:", error);
+    }
   };
 
-  const openWidgetPreferences = () => {
-    void openCommandPreferences().catch(() => {
-      void openExtensionPreferences().catch(() => {});
-    });
+  const openTodayCommand = async () => {
+    try {
+      await launchCommand({
+        name: "current-date",
+        type: LaunchType.UserInitiated,
+      });
+    } catch (error) {
+      console.error("Failed to open current-date from widget:", error);
+    }
   };
 
-  const openExtPreferences = () => {
-    void openExtensionPreferences().catch(() => {});
+  const handleWidgetCopy = async (content: string, preview?: string) => {
+    try {
+      await Clipboard.copy(content);
+      setCopiedFeedback(preview ?? content);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedFeedback(null);
+        copyTimerRef.current = null;
+      }, 1800);
+    } catch (error) {
+      console.error("Failed to copy from widget:", error);
+    }
   };
 
-  const sharedActions = (
-    <ActionPanel>
-      <Action.CopyToClipboard title={copy.copyAll} content={today.copyText} />
-      <Action
-        title={copy.openCalendar}
-        icon={Icon.Calendar}
-        onAction={openCalendar}
-      />
-      <Action
-        title={copy.configureWidget}
-        icon={Icon.AppWindowGrid2x2}
-        onAction={openWidgetPreferences}
-      />
-      <Action
-        title={copy.extensionPrefs}
-        icon={Icon.Gear}
-        onAction={openExtPreferences}
-      />
-    </ActionPanel>
+  const renderOpenCalendarAction = (key: string) => (
+    <Action
+      key={key}
+      title={copy.openCalendar}
+      icon={Icon.Calendar}
+      onAction={openCalendar}
+    />
   );
 
-  const entryActions = (
-    entry: LocalizedDateEntry,
-    allDates: string,
-    note?: string,
-  ) => (
-    <ActionPanel>
-      <Action.CopyToClipboard
+  const renderOpenTodayAction = (key: string) => (
+    <Action
+      key={key}
+      title={copy.openToday}
+      icon={Icon.Clock}
+      onAction={openTodayCommand}
+    />
+  );
+
+  // Item-level actions only (no container-level sharedActions and no Extension Preferences)
+  // so Raycast does not duplicate items below a divider or duplicate Configure Widget / Extension.
+  // Raycast runs the first action inside ActionPanel when the widget or item is clicked.
+  const entryActions = (entry: LocalizedDateEntry, allDates: string) => {
+    const keyPrefix = `entry-${entry.calendar}-${entry.numericFormatted}`;
+    const copyNumericAction = (
+      <Action
+        key={`${keyPrefix}-copy-numeric`}
         title={copy.copyNumeric}
-        content={entry.numericFormatted}
+        icon={Icon.Clipboard}
+        onAction={() =>
+          handleWidgetCopy(entry.numericFormatted, entry.numericFormatted)
+        }
       />
-      <Action.CopyToClipboard
+    );
+    const copyFullAction = (
+      <Action
+        key={`${keyPrefix}-copy-full`}
         title={copy.copyFull}
-        content={entry.fullFormatted}
+        icon={Icon.Clipboard}
+        onAction={() =>
+          handleWidgetCopy(entry.fullFormatted, entry.fullFormatted)
+        }
       />
-      <Action.CopyToClipboard title={copy.copyAll} content={allDates} />
-      {note && (
-        <Action.CopyToClipboard title={copy.holidaysLabel} content={note} />
-      )}
+    );
+    const copyAllAction = (
       <Action
-        title={copy.openCalendar}
-        icon={Icon.Calendar}
-        onAction={openCalendar}
+        key={`${keyPrefix}-copy-all`}
+        title={copy.copyAll}
+        icon={Icon.Clipboard}
+        onAction={() => handleWidgetCopy(allDates, entry.numericFormatted)}
       />
-      <Action
-        title={copy.configureWidget}
-        icon={Icon.AppWindowGrid2x2}
-        onAction={openWidgetPreferences}
-      />
-    </ActionPanel>
-  );
+    );
+
+    return (
+      <ActionPanel>
+        {clickAction === "today" ? (
+          <>
+            {renderOpenTodayAction(`${keyPrefix}-open-today`)}
+            {renderOpenCalendarAction(`${keyPrefix}-open-calendar`)}
+            {copyNumericAction}
+            {copyFullAction}
+            {copyAllAction}
+          </>
+        ) : clickAction === "copy" ? (
+          <>
+            {copyNumericAction}
+            {copyFullAction}
+            {copyAllAction}
+            {renderOpenCalendarAction(`${keyPrefix}-open-calendar`)}
+            {renderOpenTodayAction(`${keyPrefix}-open-today`)}
+          </>
+        ) : (
+          <>
+            {renderOpenCalendarAction(`${keyPrefix}-open-calendar`)}
+            {renderOpenTodayAction(`${keyPrefix}-open-today`)}
+            {copyNumericAction}
+            {copyFullAction}
+            {copyAllAction}
+          </>
+        )}
+      </ActionPanel>
+    );
+  };
+
+  if (copiedFeedback !== null) {
+    return (
+      <Widget.Stats isLoading={false}>
+        <Widget.Stats.Item
+          id="copied-feedback"
+          value={directional(`✅ ${copy.copied}`)}
+          title={directional(truncateLogical(copiedFeedback, isRtl ? 26 : 32))}
+        />
+      </Widget.Stats>
+    );
+  }
 
   // Status face: clean numeric date with NO ring, priority-fitted title, and occasion-first tooltip.
   if (widgetFace === "status") {
@@ -393,17 +469,13 @@ export default function TodayDateWidget() {
       budgets.status,
     );
     return (
-      <Widget.Stats isLoading={isLoadingHolidays} actions={sharedActions}>
+      <Widget.Stats isLoading={isLoadingHolidays}>
         <Widget.Stats.Item
           id="status-today"
           value={numeric(primaryEntry.numericFormatted)}
           title={directional(titleText)}
           tooltip={dayTooltip(today)}
-          actions={entryActions(
-            primaryEntry,
-            today.copyText,
-            today.holidayText,
-          )}
+          actions={entryActions(primaryEntry, today.copyText)}
         />
       </Widget.Stats>
     );
@@ -414,9 +486,9 @@ export default function TodayDateWidget() {
     const itemCount = today.entries.length;
     const statsBudget = budgets.stats(itemCount);
     const yearPercent = Math.round(primaryEntry.dayOfYearFraction * 100);
-    const yearPercentText = `${formatDigitsWithStyle(yearPercent, numeralStyle, language)}%`;
+    const yearPercentText = `${formatDigitsWithStyle(yearPercent, numeralStyle, language, primaryCalendar)}%`;
     return (
-      <Widget.Stats isLoading={isLoadingHolidays} actions={sharedActions}>
+      <Widget.Stats isLoading={isLoadingHolidays}>
         {today.entries.map((entry, index) => {
           const compactDate =
             itemCount >= 3 && widgetSize === "compact" && isRtl
@@ -446,7 +518,7 @@ export default function TodayDateWidget() {
                     : undefined
               }
               tooltip={entryTooltip(entry, today)}
-              actions={entryActions(entry, today.copyText, today.holidayText)}
+              actions={entryActions(entry, today.copyText)}
             />
           );
         })}
@@ -461,35 +533,31 @@ export default function TodayDateWidget() {
             tooltip={directional(
               `${copy.yearProgress}: ${numeric(yearPercentText)} · ${primaryEntry.fullFormatted}`,
             )}
-            actions={sharedActions}
+            actions={entryActions(primaryEntry, today.copyText)}
           />
         )}
       </Widget.Stats>
     );
   }
 
-  // Big Hero Day face: NO rings, bold day numbers, and month + year ALWAYS preserved below.
+  // Big Hero Day face: NO rings; bottom line always includes weekday + day + month + year.
   if (widgetFace === "hero") {
-    const monthYear = `${primaryEntry.monthName} ${primaryEntry.yearFormatted}`;
-    const withWeekday = `${primaryEntry.weekday} · ${monthYear}`;
+    const dayMonthYear = `${primaryEntry.dayFormatted} ${primaryEntry.monthName} ${primaryEntry.yearFormatted}`;
+    const fullHeroLine = `${primaryEntry.weekday} ${dayMonthYear}`;
     const heroBase =
-      withWeekday.length <= budgets.heroPrimary ? withWeekday : monthYear;
+      fullHeroLine.length <= budgets.heroPrimary ? fullHeroLine : dayMonthYear;
     const heroTitle = fitPrioritizedSegments(
       [{ text: heroBase, required: true }, { text: today.note }],
       budgets.heroPrimary,
     );
     return (
-      <Widget.Stats isLoading={isLoadingHolidays} actions={sharedActions}>
+      <Widget.Stats isLoading={isLoadingHolidays}>
         <Widget.Stats.Item
           id="hero-today"
           value={numeric(primaryEntry.dayFormatted)}
           title={directional(heroTitle)}
           tooltip={dayTooltip(today)}
-          actions={entryActions(
-            primaryEntry,
-            today.copyText,
-            today.holidayText,
-          )}
+          actions={entryActions(primaryEntry, today.copyText)}
         />
         {today.entries.slice(1).map((entry) => (
           <Widget.Stats.Item
@@ -498,12 +566,12 @@ export default function TodayDateWidget() {
             value={numeric(entry.dayFormatted)}
             title={directional(
               truncateLogical(
-                `${entry.monthName} ${entry.yearFormatted}`,
+                `${entry.dayFormatted} ${entry.monthName} ${entry.yearFormatted}`,
                 budgets.heroExtra,
               ),
             )}
             tooltip={entryTooltip(entry, today)}
-            actions={entryActions(entry, today.copyText, today.holidayText)}
+            actions={entryActions(entry, today.copyText)}
           />
         ))}
       </Widget.Stats>
@@ -521,7 +589,6 @@ export default function TodayDateWidget() {
       <Widget.Gauges
         variant={Widget.Gauges.Variant.Ring}
         isLoading={isLoadingHolidays}
-        actions={sharedActions}
       >
         {days.map((day, index) => {
           const monthYear = `${day.main.monthName} ${day.main.yearFormatted}`;
@@ -545,7 +612,7 @@ export default function TodayDateWidget() {
                 subtitle={directional(monthYear)}
                 title={directional(day.main.fullFormatted)}
                 tooltip={dayTooltip(day)}
-                actions={entryActions(day.main, day.copyText, day.holidayText)}
+                actions={entryActions(day.main, day.copyText)}
               />
             );
           }
@@ -569,7 +636,7 @@ export default function TodayDateWidget() {
               subtitle={directional(monthYear)}
               title={directional(day.main.fullFormatted)}
               tooltip={dayTooltip(day)}
-              actions={entryActions(day.main, day.copyText, day.holidayText)}
+              actions={entryActions(day.main, day.copyText)}
             />
           );
         })}
@@ -596,7 +663,6 @@ export default function TodayDateWidget() {
       <Widget.List
         layout={Widget.List.Layout.Rows}
         isLoading={isLoadingHolidays}
-        actions={sharedActions}
       >
         {weekDays.map((day) => {
           const baseTitle = day.isToday
@@ -637,7 +703,7 @@ export default function TodayDateWidget() {
                   tooltip: dayTooltip(day),
                 },
               ]}
-              actions={entryActions(day.main, day.copyText, day.holidayText)}
+              actions={entryActions(day.main, day.copyText)}
             />
           );
         })}
@@ -645,18 +711,17 @@ export default function TodayDateWidget() {
     );
   }
 
-  // Multi-Calendar Rows face: preserve LRI/PDI around numeric dates so ۲۰۲۶-۱۲-۲۲ never reverses,
-  // and scale accessory text with widgetSize so wider cards display full occasions.
+  // Multi-Calendar Rows face: preserve LRI/PDI around numeric dates so ۲۰۲۶-۱۲-۲۲ never reverses.
+  // When `widgetHideRowAccessories` is enabled, hide right-side details for clean date-only rows.
   return (
-    <Widget.List
-      layout={Widget.List.Layout.Rows}
-      isLoading={isLoadingHolidays}
-      actions={sharedActions}
-    >
+    <Widget.List layout={Widget.List.Layout.Rows} isLoading={isLoadingHolidays}>
       {today.entries.map((entry, index) => {
+        const titleBudget = hideRowAccessories
+          ? Math.max(budgets.rowsTitle, isRtl ? 32 : 40)
+          : budgets.rowsTitle;
         const weekdayTrimmed = truncateLogical(
           entry.weekday,
-          Math.max(8, budgets.rowsTitle - entry.numericFormatted.length - 1),
+          Math.max(8, titleBudget - entry.numericFormatted.length - 1),
         );
         const rowTitle = directional(
           `${weekdayTrimmed} ${numeric(entry.numericFormatted)}`,
@@ -673,21 +738,25 @@ export default function TodayDateWidget() {
             key={entry.calendar}
             id={`row-${entry.calendar}`}
             title={rowTitle}
-            accessories={[
-              {
-                text: {
-                  value: directional(accessoryText),
-                  color:
-                    index === 0 && today.note
-                      ? today.isOff
-                        ? Color.Red
-                        : Color.Orange
-                      : undefined,
-                },
-                tooltip: entryTooltip(entry, today),
-              },
-            ]}
-            actions={entryActions(entry, today.copyText, today.holidayText)}
+            accessories={
+              hideRowAccessories
+                ? undefined
+                : [
+                    {
+                      text: {
+                        value: directional(accessoryText),
+                        color:
+                          index === 0 && today.note
+                            ? today.isOff
+                              ? Color.Red
+                              : Color.Orange
+                            : undefined,
+                      },
+                      tooltip: entryTooltip(entry, today),
+                    },
+                  ]
+            }
+            actions={entryActions(entry, today.copyText)}
           />
         );
       })}

@@ -1,0 +1,9 @@
+# Further Suggestions
+
+## 1. Expandable Occasions Chip & Full Occasions Panel Under Monthly / 3-Month Cards
+
+- **Actionable Task:** Add a chevron pill chip (`▾ +n مناسبت دیگر` / `▴ بستن مناسبت‌ها`) on the Monthly (`table`) and 3-Month (`season`) cards that expands/collapses a complete scrollable list of all month/quarter occasions directly below the calendar card, with RTL right-alignment for Persian/Arabic, LTR left-alignment for English, clean word-wrapping per occasion, and an optional preference (`defaultExpandMonthOccasions`) to start expanded or collapsed.
+- **Workaround / Technical Approach:**
+  - Raycast `<Detail markdown={...}>` renders SVG cards as static images and does not support direct mouse clicks inside SVG elements; trigger expand/collapse via a primary `Enter` / `Ctrl+E` (`Cmd+E`) `<Action>` with `Icon.ChevronDown` / `Icon.ChevronUp` (while keeping `Ctrl+M` / `Cmd+M` as the native `Detail.Metadata` occasions side panel).
+  - **Critical SVG RTL alignment bug observed in prototype (`media_1797948376126_1b8c0d0e.png`):** In SVG, when `direction="rtl"` is set on `<text>`, `text-anchor="start"` anchors at the **right** edge and `text-anchor="end"` anchors at the **left** edge. Using `text-anchor="end"` with `x = totalW - padX` pushes RTL text _outside_ the right border of the card. For any future SVG implementation, use `text-anchor="start"` with `x = totalW - padX` (and `direction="rtl"`) for Persian/Arabic, and `text-anchor="start"` with `x = padX` (`direction="ltr"`) for English — or use native `<List>` / `<Detail>` Markdown if Raycast adds native RTL Markdown support.
+- **Context & Conversation Tag:** Conversation `8978bff8-0229-428b-a1dd-91725bca0016` — prototyped and reverted/deferred to keep Monthly and 3-Month cards minimal and scroll-free while retaining the upgraded `Ctrl+M` occasions side panel (`renderOccasionsMetadata`) and non-closing widget copy feedback.

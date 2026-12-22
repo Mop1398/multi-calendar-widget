@@ -5,6 +5,7 @@ import {
   getWeekdayNameForJsDay,
   PERSIAN_MONTHS,
   ISLAMIC_MONTHS,
+  resolveNumeralStyleForCalendar,
   toEnglishDigits,
   toPersianDigits,
 } from "./i18n";
@@ -379,8 +380,12 @@ export function getLocalizedDateEntry(
 ): LocalizedDateEntry {
   const safeDate = normalizeUtcDate(date);
   const weekday = getWeekdayNameForJsDay(safeDate.getUTCDay(), language);
+  const effectiveNumeralStyle = resolveNumeralStyleForCalendar(
+    numeralStyle,
+    cal,
+  );
   const fmt = (val: string | number) =>
-    formatDigitsWithStyle(val, numeralStyle, language);
+    formatDigitsWithStyle(val, effectiveNumeralStyle, language, cal);
 
   if (cal === "persian") {
     const p = getPersianDate(safeDate, false);
@@ -605,4 +610,53 @@ export function getCalendarMonthBounds(
     };
   }
   return getIslamicMonthStartAndLength(year, safeMonth, hijriOffset);
+}
+
+export interface CopyFormatVariant {
+  id: string;
+  label: string;
+  value: string;
+}
+
+/**
+ * Generates clipboard-ready date format variants (`/`, `-`, `.`, `DD/MM/YYYY`,
+ * `MM/DD/YYYY` for Gregorian, and full localized text) honoring the active
+ * numeral style.
+ */
+export function buildCopyFormatVariants(
+  calendar: CalendarSystem,
+  date: Date,
+  language: AppLanguage,
+  hijriOffset = 0,
+  numeralStyle: NumeralStyle = "auto",
+): CopyFormatVariant[] {
+  const entry = getLocalizedDateEntry(
+    calendar,
+    date,
+    language,
+    hijriOffset,
+    numeralStyle,
+  );
+  const effectiveStyle = resolveNumeralStyleForCalendar(numeralStyle, calendar);
+  const fmt = (raw: string) =>
+    formatDigitsWithStyle(raw, effectiveStyle, language, calendar);
+  const yyyy = String(entry.year);
+  const mm = String(entry.monthNumber).padStart(2, "0");
+  const dd = String(entry.day).padStart(2, "0");
+
+  const variants: CopyFormatVariant[] = [
+    { id: "slash", label: "YYYY/MM/DD", value: fmt(`${yyyy}/${mm}/${dd}`) },
+    { id: "dash", label: "YYYY-MM-DD", value: fmt(`${yyyy}-${mm}-${dd}`) },
+    { id: "dot", label: "YYYY.MM.DD", value: fmt(`${yyyy}.${mm}.${dd}`) },
+    { id: "dmy-slash", label: "DD/MM/YYYY", value: fmt(`${dd}/${mm}/${yyyy}`) },
+  ];
+  if (calendar === "gregorian") {
+    variants.push({
+      id: "mdy-slash",
+      label: "MM/DD/YYYY",
+      value: fmt(`${mm}/${dd}/${yyyy}`),
+    });
+  }
+  variants.push({ id: "full", label: "Full", value: entry.fullFormatted });
+  return variants;
 }

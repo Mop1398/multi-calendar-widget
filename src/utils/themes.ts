@@ -14,22 +14,29 @@ import type {
 export const SVG_FONT_FAMILY =
   "Tahoma, Segoe UI, Geeza Pro, -apple-system, Arial, sans-serif";
 
-export function resolveCardFontFamily(font: CardFont = "system"): string {
+export function resolveCardFontFamily(font: CardFont = "vazir"): string {
   switch (font) {
+    case "system":
+      return SVG_FONT_FAMILY;
     case "yekan":
       return "B Yekan, Vazirmatn, IRANSansX, IRANSans, Tahoma, Geeza Pro, sans-serif";
-    case "vazir":
-      return "Vazirmatn, IRANSansX, IRANSans, B Yekan, Tahoma, Geeza Pro, sans-serif";
     case "nazanin":
       return "B Nazanin, Nazanin, B Mitra, Tahoma, Geeza Pro, serif";
     case "mitra":
       return "B Mitra, Mitra, B Zar, Tahoma, Geeza Pro, serif";
     case "nastaliq":
       return "IranNastaliq, B Nazanin, Tahoma, Geeza Pro, serif";
+    case "noto-arabic":
+      return "Noto Sans Arabic, Geeza Pro, Segoe UI, Tahoma, sans-serif";
+    case "ibm-arabic":
+      return "IBM Plex Sans Arabic, Noto Sans Arabic, Geeza Pro, Tahoma, sans-serif";
+    case "tajawal":
+      return "Tajawal, Cairo, Noto Sans Arabic, Geeza Pro, Tahoma, sans-serif";
     case "arabic":
-      return "Cairo, Amiri, Geeza Pro, Segoe UI, Tahoma, sans-serif";
+      return "Cairo, Amiri, Noto Sans Arabic, Geeza Pro, Segoe UI, Tahoma, sans-serif";
+    case "vazir":
     default:
-      return SVG_FONT_FAMILY;
+      return "Vazirmatn, IRANSansX, IRANSans, B Yekan, Noto Sans Arabic, Tahoma, Geeza Pro, -apple-system, sans-serif";
   }
 }
 

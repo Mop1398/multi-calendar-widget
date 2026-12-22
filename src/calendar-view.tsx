@@ -13,8 +13,9 @@ import {
   Clipboard,
   getPreferenceValues,
   openExtensionPreferences,
+  Keyboard,
 } from "@raycast/api";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, type ReactNode } from "react";
 import {
   AppLanguage,
   AppTheme,
@@ -29,12 +30,13 @@ import {
   NumeralStyle,
   ResolvedTheme,
   WeekendPreset,
+  buildCopyFormatVariants,
   escapeXml,
   formatDigitsWithStyle,
   generateMultiCalendarMonth,
   getCalendarMonthBounds,
   getCalendarLabel,
-  getSeasonInfo,
+  getLocalTodayUtcNoon,
   getUiStrings,
   isWeekendJsDay,
   resolveCardFontFamily,
@@ -93,7 +95,17 @@ function arrangeWeeksForDisplay(
   return ordered;
 }
 
-function monthEventLines(month: MultiCalendarMonthData, compact: boolean) {
+interface CollectedOccasion {
+  firstDay: number;
+  dayLabel: string;
+  title: string;
+  isHoliday: boolean;
+  fullText: string;
+}
+
+function collectMonthOccasions(
+  month: MultiCalendarMonthData,
+): CollectedOccasion[] {
   const grouped = new Map<
     string,
     { title: string; isHoliday: boolean; days: number[] }
@@ -111,19 +123,51 @@ function monthEventLines(month: MultiCalendarMonthData, compact: boolean) {
     }
   }
   const digits = (day: number) =>
-    formatDigitsWithStyle(day, month.numeralStyle, month.language);
-  const entries = [...grouped.values()].map(({ title, isHoliday, days }) => {
-    const consecutive = days.every((day, index) => day === days[0] + index);
-    const dates =
-      days.length > 1 && consecutive
-        ? `${digits(days[0])}–${digits(days[days.length - 1])}`
-        : days.map(digits).join("،");
-    const full = `${dates} ${title}`;
-    return {
-      text: full.length > 64 ? `${full.slice(0, 63)}…` : full,
-      isHoliday,
-    };
-  });
+    formatDigitsWithStyle(
+      day,
+      month.numeralStyle,
+      month.language,
+      month.primaryCalendar,
+    );
+  const sep = month.language === "en" ? ", " : "، ";
+  return [...grouped.values()]
+    .map(({ title, isHoliday, days }) => {
+      const sorted = [...days].sort((a, b) => a - b);
+      const consecutive = sorted.every(
+        (day, index) => day === sorted[0] + index,
+      );
+      const dayLabel =
+        sorted.length > 1 && consecutive
+          ? `${digits(sorted[0])}–${digits(sorted[sorted.length - 1])}`
+          : sorted.map(digits).join(sep);
+      return {
+        firstDay: sorted[0],
+        dayLabel,
+        title,
+        isHoliday,
+        fullText: `${dayLabel} ${title}`,
+      };
+    })
+    .sort((a, b) => {
+      if (a.firstDay !== b.firstDay) return a.firstDay - b.firstDay;
+      if (a.isHoliday !== b.isHoliday) return a.isHoliday ? -1 : 1;
+      return a.title.localeCompare(b.title);
+    });
+}
+
+function monthEventLines(month: MultiCalendarMonthData, compact: boolean) {
+  const occasions = collectMonthOccasions(month);
+  const digits = (day: number) =>
+    formatDigitsWithStyle(
+      day,
+      month.numeralStyle,
+      month.language,
+      month.primaryCalendar,
+    );
+  const entries = occasions.map(({ fullText, isHoliday }) => ({
+    text: fullText.length > 64 ? `${fullText.slice(0, 63)}…` : fullText,
+    isHoliday,
+  }));
   type Entry = (typeof entries)[number];
   const wrap = (items: Entry[]): Entry[][] => {
     const lines: Entry[][] = [];
@@ -258,7 +302,7 @@ function buildMultiCalendarCardSvg(
       : monthData.language === "ar"
         ? "يوماً"
         : "روز";
-  const sideText = `${formatDigitsWithStyle(monthData.totalDays, monthData.numeralStyle, monthData.language)} ${daysWord}`;
+  const sideText = `${formatDigitsWithStyle(monthData.totalDays, monthData.numeralStyle, monthData.language, monthData.primaryCalendar)} ${daysWord}`;
 
   // Fixed SVG clipping bug: LTR right-edge label uses text-anchor="end" at totalW - 20
   const sideAlignX = isRtl ? 20 : totalW - 20;
@@ -881,10 +925,10 @@ export default function CalendarViewCommand() {
           }}
           onAction={() => changeViewMode("list")}
         />
-        {viewMode === "table" && (
+        {(viewMode === "table" || viewMode === "season") && (
           <Action
             title={showSidebar ? copy.hideInfoPanel : copy.showInfoPanel}
-            icon={Icon.Info}
+            icon={Icon.Sidebar}
             shortcut={{
               macOS: { modifiers: ["cmd"], key: "m" },
               Windows: { modifiers: ["ctrl"], key: "m" },
@@ -908,7 +952,132 @@ export default function CalendarViewCommand() {
     </>
   );
 
-  const sharedActions = <ActionPanel>{sharedActionSections}</ActionPanel>;
+  const renderDayCopyFormatsSubmenu = (date: Date) => {
+    const extraCalendars = [secondaryCalendar, tertiaryCalendar].filter(
+      (cal, idx, arr): cal is CalendarSystem =>
+        cal !== "none" && cal !== primaryCalendar && arr.indexOf(cal) === idx,
+    );
+    return (
+      <ActionPanel.Submenu
+        title={copy.copyFormats}
+        icon={Icon.CopyClipboard}
+        shortcut={Keyboard.Shortcut.Common.Copy}
+      >
+        <ActionPanel.Section
+          title={getCalendarLabel(primaryCalendar, language)}
+        >
+          {buildCopyFormatVariants(
+            primaryCalendar,
+            date,
+            language,
+            hijriOffset,
+            numeralStyle,
+          ).map((variant) => (
+            <Action
+              key={`${primaryCalendar}-${variant.id}`}
+              title={`${variant.label} (${variant.value})`}
+              icon={Icon.Clipboard}
+              onAction={() => handleCopy(variant.value, variant.value)}
+            />
+          ))}
+        </ActionPanel.Section>
+        {extraCalendars.map((cal) => (
+          <ActionPanel.Section
+            key={cal}
+            title={getCalendarLabel(cal, language)}
+          >
+            {buildCopyFormatVariants(
+              cal,
+              date,
+              language,
+              hijriOffset,
+              numeralStyle === "calendar" ? "calendar" : "auto",
+            )
+              .filter(
+                (v) => v.id === "slash" || v.id === "dash" || v.id === "dot",
+              )
+              .map((variant) => (
+                <Action
+                  key={`${cal}-${variant.id}`}
+                  title={`${variant.label} (${variant.value})`}
+                  icon={Icon.Clipboard}
+                  onAction={() => handleCopy(variant.value, variant.value)}
+                />
+              ))}
+          </ActionPanel.Section>
+        ))}
+      </ActionPanel.Submenu>
+    );
+  };
+
+  const monthActionDate =
+    monthData.days.find((d) => d.isToday)?.fullDate ??
+    monthData.days[0]?.fullDate ??
+    getLocalTodayUtcNoon();
+
+  const sharedActions = (
+    <ActionPanel>
+      {renderDayCopyFormatsSubmenu(monthActionDate)}
+      {sharedActionSections}
+    </ActionPanel>
+  );
+
+  const renderOccasionsMetadata = (months: MultiCalendarMonthData[]) => (
+    <Detail.Metadata>
+      {months.flatMap((m, mIdx) => {
+        const items = collectMonthOccasions(m);
+        const countLabel = formatDigitsWithStyle(
+          items.length,
+          numeralStyle,
+          language,
+          primaryCalendar,
+        );
+        const nodes: ReactNode[] = [];
+        if (mIdx > 0) {
+          nodes.push(
+            <Detail.Metadata.Separator key={`sep-top-${m.year}-${m.month}`} />,
+          );
+        }
+        nodes.push(
+          <Detail.Metadata.Label
+            key={`hdr-${m.year}-${m.month}`}
+            title={`${m.monthName} ${m.yearFormatted}`}
+            text={`${countLabel} ${copy.holidaysLabel}`}
+          />,
+        );
+        nodes.push(
+          <Detail.Metadata.Separator key={`sep-hdr-${m.year}-${m.month}`} />,
+        );
+        if (items.length === 0) {
+          nodes.push(
+            <Detail.Metadata.Label
+              key={`empty-${m.year}-${m.month}`}
+              title={copy.holidaysLabel}
+              text={copy.noHolidays}
+            />,
+          );
+        } else {
+          items.forEach((item, idx) => {
+            nodes.push(
+              <Detail.Metadata.Label
+                key={`occ-${m.year}-${m.month}-${idx}-${item.firstDay}`}
+                title={`${item.dayLabel} ${m.monthName}`}
+                icon={{
+                  source: Icon.CircleFilled,
+                  tintColor: item.isHoliday ? Color.Red : Color.Orange,
+                }}
+                text={{
+                  value: item.title,
+                  color: item.isHoliday ? Color.Red : Color.PrimaryText,
+                }}
+              />,
+            );
+          });
+        }
+        return nodes;
+      })}
+    </Detail.Metadata>
+  );
 
   const renderViewDropdown = (kind: "grid" | "list") => {
     const onChange = (val: string) => changeViewMode(val as CalendarViewMode);
@@ -948,48 +1117,7 @@ export default function CalendarViewCommand() {
         navigationTitle={navTitle}
         actions={sharedActions}
         metadata={
-          showSidebar ? (
-            <Detail.Metadata>
-              <Detail.Metadata.Label
-                title={copy.primaryCal}
-                text={getCalendarLabel(primaryCalendar, language)}
-              />
-              {monthData.secondarySpan ? (
-                <Detail.Metadata.Label
-                  title={copy.secondaryCal}
-                  text={monthData.secondarySpan}
-                />
-              ) : null}
-              {monthData.tertiarySpan ? (
-                <Detail.Metadata.Label
-                  title={copy.tertiaryCal}
-                  text={monthData.tertiarySpan}
-                />
-              ) : null}
-              <Detail.Metadata.Label
-                title={copy.daysLabel}
-                text={formatDigitsWithStyle(
-                  monthData.totalDays,
-                  numeralStyle,
-                  language,
-                )}
-              />
-              <Detail.Metadata.Label
-                title={copy.holidaysLabel}
-                text={formatDigitsWithStyle(
-                  monthData.monthHolidaysCount,
-                  numeralStyle,
-                  language,
-                )}
-              />
-              {primaryCalendar === "persian" && (
-                <Detail.Metadata.Label
-                  title={copy.seasonLabel}
-                  text={getSeasonInfo(currentMonth, 1, currentYear).name}
-                />
-              )}
-            </Detail.Metadata>
-          ) : undefined
+          showSidebar ? renderOccasionsMetadata([monthData]) : undefined
         }
       />
     );
@@ -1007,6 +1135,9 @@ export default function CalendarViewCommand() {
         markdown={cardsMd}
         navigationTitle={`${copy.viewQuarter} • ${monthData.yearFormatted}`}
         actions={sharedActions}
+        metadata={
+          showSidebar ? renderOccasionsMetadata(quarterMonths) : undefined
+        }
       />
     );
   }
@@ -1092,6 +1223,7 @@ export default function CalendarViewCommand() {
                         handleCopy(summary, cell.primaryDayFormatted)
                       }
                     />
+                    {renderDayCopyFormatsSubmenu(cell.fullDate)}
                     <Action
                       title={copy.viewSplit}
                       icon={Icon.Sidebar}
@@ -1209,6 +1341,7 @@ export default function CalendarViewCommand() {
                         handleCopy(summary, day.primaryDayFormatted)
                       }
                     />
+                    {renderDayCopyFormatsSubmenu(day.fullDate)}
                     {sharedActionSections}
                   </ActionPanel>
                 }
@@ -1277,6 +1410,7 @@ export default function CalendarViewCommand() {
                       handleCopy(summary, day.primaryDayFormatted)
                     }
                   />
+                  {renderDayCopyFormatsSubmenu(day.fullDate)}
                   {sharedActionSections}
                 </ActionPanel>
               }

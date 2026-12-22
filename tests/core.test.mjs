@@ -262,8 +262,13 @@ test("analog clock SVG and big bold day badge SVG render valid data URIs safely"
   }
 
   assert.equal(core.sanitizeCardFont("yekan"), "yekan");
-  assert.equal(core.sanitizeCardFont("invalid"), "system");
+  assert.equal(core.sanitizeCardFont("invalid"), "vazir");
+  assert.equal(core.sanitizeCardFont(undefined), "vazir");
   assert.ok(core.resolveCardFontFamily("nazanin").includes("B Nazanin"));
+  assert.ok(core.resolveCardFontFamily("noto-arabic").includes("Noto Sans Arabic"));
+  assert.ok(core.resolveCardFontFamily("ibm-arabic").includes("IBM Plex Sans Arabic"));
+  assert.ok(core.resolveCardFontFamily("tajawal").includes("Tajawal"));
+  assert.ok(core.resolveCardFontFamily().includes("Vazirmatn"));
 
   // Invalid date must never throw.
   const safeClock = core.buildAnalogClockSvg(new Date("invalid"), "dark", false);
@@ -301,5 +306,68 @@ test("multiline tooltip formatting isolates each occasion and calendar on its ow
   assert.ok(split[3].includes("\u20662026-12-22\u2069"));
   for (const line of split) {
     assert.ok(line.startsWith("\u2067") && line.endsWith("\u2069"));
+  }
+});
+
+test("Auto (Match Calendar) numeral style formats each calendar in its native digits", () => {
+  assert.equal(core.sanitizeNumeralStyle("calendar"), "calendar");
+  const sample = new Date("2026-12-22T12:00:00Z");
+
+  for (const language of ["en", "fa", "ar"]) {
+    const p = core.getLocalizedDateEntry("persian", sample, language, 0, "calendar");
+    const i = core.getLocalizedDateEntry("islamic", sample, language, 0, "calendar");
+    const g = core.getLocalizedDateEntry("gregorian", sample, language, 0, "calendar");
+    assert.match(p.numericFormatted, /[۰-۹]/, `persian digits expected for ${language}`);
+    assert.match(i.numericFormatted, /[٠-٩]/, `eastern arabic digits expected for ${language}`);
+    assert.match(g.numericFormatted, /^[0-9-]+$/, `latin digits expected for ${language}`);
+
+    const month = core.generateMultiCalendarMonth("persian", 1405, 10, {
+      secondaryCalendar: "gregorian",
+      tertiaryCalendar: "islamic",
+      language,
+      numeralStyle: "calendar",
+    });
+    assert.match(month.days[0].persianNumeric, /[۰-۹]/);
+    assert.match(month.days[0].gregorianNumeric, /^[0-9-]+$/);
+    assert.match(month.days[0].islamicNumeric, /[٠-٩]/);
+  }
+});
+
+test("buildCopyFormatVariants generates /, -, ., DD/MM/YYYY, MM/DD/YYYY (Gregorian), and full text", () => {
+  const sample = new Date("2026-12-22T12:00:00Z");
+
+  const persian = core.buildCopyFormatVariants("persian", sample, "fa", 0, "calendar");
+  assert.deepEqual(
+    persian.map((v) => v.id),
+    ["slash", "dash", "dot", "dmy-slash", "full"],
+  );
+  assert.equal(persian.find((v) => v.id === "slash").value, "۱۴۰۵/۱۰/۰۱");
+  assert.equal(persian.find((v) => v.id === "dash").value, "۱۴۰۵-۱۰-۰۱");
+  assert.equal(persian.find((v) => v.id === "dot").value, "۱۴۰۵.۱۰.۰۱");
+  assert.equal(persian.find((v) => v.id === "dmy-slash").value, "۰۱/۱۰/۱۴۰۵");
+
+  const greg = core.buildCopyFormatVariants("gregorian", sample, "en", 0, "calendar");
+  assert.deepEqual(
+    greg.map((v) => v.id),
+    ["slash", "dash", "dot", "dmy-slash", "mdy-slash", "full"],
+  );
+  assert.equal(greg.find((v) => v.id === "mdy-slash").value, "12/22/2026");
+
+  const islamic = core.buildCopyFormatVariants("islamic", sample, "ar", 0, "calendar");
+  assert.match(islamic.find((v) => v.id === "dash").value, /^[٠-٩-]+$/);
+});
+
+test("sanitizeWidgetClickAction defaults to calendar and validates options", () => {
+  assert.equal(core.sanitizeWidgetClickAction(undefined), "calendar");
+  assert.equal(core.sanitizeWidgetClickAction("calendar"), "calendar");
+  assert.equal(core.sanitizeWidgetClickAction("today"), "today");
+  assert.equal(core.sanitizeWidgetClickAction("copy"), "copy");
+  assert.equal(core.sanitizeWidgetClickAction("bad"), "calendar");
+});
+
+test("getUiStrings includes localized occasions panel and copy feedback labels", () => {
+  for (const lang of ["fa", "ar", "en"]) {
+    const s = core.getUiStrings(lang);
+    assert.ok(s.showInfoPanel && s.hideInfoPanel && s.copied);
   }
 });

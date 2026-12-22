@@ -27,6 +27,7 @@ import {
   NumeralStyle,
   ResolvedTheme,
   WeekendPreset,
+  buildCopyFormatVariants,
   escapeXml,
   getHolidaysForMultiDate,
   getLocalTodayUtcNoon,
@@ -339,7 +340,7 @@ export default function Command() {
           now,
           language,
           hijriOffset,
-          idx === 0 ? numeralStyle : "auto",
+          numeralStyle === "calendar" || idx === 0 ? numeralStyle : "auto",
         ),
       ),
     [activeCalendars, now, language, hijriOffset, numeralStyle],
@@ -405,6 +406,28 @@ export default function Command() {
     </ActionPanel.Section>
   );
 
+  const renderCopyFormatsSubmenu = (
+    cal: CalendarSystem,
+    style: NumeralStyle,
+  ) => (
+    <ActionPanel.Submenu
+      title={copy.copyFormats}
+      icon={Icon.CopyClipboard}
+      shortcut={Keyboard.Shortcut.Common.Copy}
+    >
+      {buildCopyFormatVariants(cal, now, language, hijriOffset, style).map(
+        (variant) => (
+          <Action
+            key={variant.id}
+            title={`${variant.label} (${variant.value})`}
+            icon={Icon.Clipboard}
+            onAction={() => handleCopy(variant.value, variant.value)}
+          />
+        ),
+      )}
+    </ActionPanel.Submenu>
+  );
+
   if (view === "cards") {
     const uri = buildTodayCardsSvg(
       entries,
@@ -442,6 +465,7 @@ export default function Command() {
                 shortcut={Keyboard.Shortcut.Common.Copy}
                 onAction={() => handleCopy(combinedCopy, combinedCopy)}
               />
+              {renderCopyFormatsSubmenu(primaryCalendar, numeralStyle)}
             </ActionPanel.Section>
             {sharedActions}
           </ActionPanel>
@@ -522,6 +546,13 @@ export default function Command() {
                     Windows: { modifiers: ["ctrl", "shift"], key: "v" },
                   }}
                 />
+                {renderCopyFormatsSubmenu(
+                  entry.calendar,
+                  numeralStyle === "calendar" ||
+                    entry.calendar === primaryCalendar
+                    ? numeralStyle
+                    : "auto",
+                )}
               </ActionPanel.Section>
               {sharedActions}
             </ActionPanel>

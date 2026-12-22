@@ -10,12 +10,12 @@
 type ExtensionPreferences = {
   /** Language - Select interface language, month names, weekday headers, and directional layout. */
   "language": "en" | "fa" | "ar",
-  /** Primary Numerals - Customize digits for the primary calendar. Secondary and tertiary calendars stay localized to the chosen language. */
-  "numeralStyle": "auto" | "latin" | "persian" | "arabic",
+  /** Primary Numerals - Customize digits for the primary calendar, or pick Auto (Match Calendar) to give every calendar its native digits. */
+  "numeralStyle": "auto" | "calendar" | "latin" | "persian" | "arabic",
   /** Visual Theme - Auto-match Raycast appearance, use Classic Seasonal Warm Cream palettes, or force Dark / Light. */
   "theme": "auto" | "classic" | "dark" | "light",
   /** Calendar Card Font - Choose the font family used for Persian/Arabic SVG calendar cards and day badges (falls back gracefully if not installed). */
-  "cardFont": "system" | "yekan" | "vazir" | "nazanin" | "mitra" | "nastaliq" | "arabic",
+  "cardFont": "vazir" | "system" | "yekan" | "nazanin" | "mitra" | "nastaliq" | "noto-arabic" | "ibm-arabic" | "tajawal" | "arabic",
   /** Primary Calendar - Main calendar shown first in widgets and as the large center number in monthly calendar cells. */
   "primaryCalendar": "persian" | "islamic" | "gregorian",
   /** Secondary Calendar - Second calendar shown in widgets and bottom-left cell corner (choose None to hide). */
@@ -53,10 +53,14 @@ declare namespace Preferences {
     export type TodayDate = ExtensionPreferences & {
   /** Widget Face - Choose between Status, Big Hero Day, Stats Ring, 4-Day Tiles, Multi-Calendar, or 7-Day Week. */
   "widgetFace": "status" | "hero" | "stats" | "tiles" | "rows" | "week",
+  /** Widget Click Action - Choose what happens when you click the widget or a date item. */
+  "widgetClickAction": "calendar" | "today" | "copy",
   /** Widget Card Width - Tune text budgets for compact, medium, or wide widget cards so RTL text uses available space without clipping. */
   "widgetSize": "compact" | "medium" | "wide",
-  /** Widget Numerals - Use one numeral style for all calendars and dates in the widget. */
-  "widgetNumeralStyle": "inherit" | "auto" | "latin" | "persian" | "arabic",
+  /** Multi-Calendar Minimal Rows - Show only the 1–3 calendar date lines without right-side occasion or month accessories. */
+  "widgetHideRowAccessories": boolean,
+  /** Widget Numerals - Use one numeral style for all calendars or match each calendar's native digits. */
+  "widgetNumeralStyle": "inherit" | "auto" | "calendar" | "latin" | "persian" | "arabic",
   /** Widget Primary Calendar - Inherit the extension primary calendar or override it just for the widget. */
   "widgetPrimaryCalendar": "inherit" | "persian" | "islamic" | "gregorian",
   /** Widget Secondary Calendar - Inherit the extension secondary calendar, override it, or hide it in the widget. */

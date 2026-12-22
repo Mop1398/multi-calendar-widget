@@ -65,6 +65,19 @@
           ]
         },
         {
+          "name": "widgetClickAction",
+          "type": "dropdown",
+          "required": false,
+          "title": "Widget Click Action",
+          "description": "Choose what happens when you click the widget or a date item.",
+          "default": "calendar",
+          "data": [
+            { "title": "Open View Calendar (Default)", "value": "calendar" },
+            { "title": "Open Show Today's Date", "value": "today" },
+            { "title": "Copy Date / Line", "value": "copy" }
+          ]
+        },
+        {
           "name": "widgetSize",
           "type": "dropdown",
           "required": false,
@@ -78,15 +91,25 @@
           ]
         },
         {
+          "name": "widgetHideRowAccessories",
+          "type": "checkbox",
+          "required": false,
+          "title": "Multi-Calendar Minimal Rows",
+          "label": "Hide right-side details in Multi-Calendar face",
+          "description": "Show only the 1–3 calendar date lines without right-side occasion or month accessories.",
+          "default": false
+        },
+        {
           "name": "widgetNumeralStyle",
           "type": "dropdown",
           "required": false,
           "title": "Widget Numerals",
-          "description": "Use one numeral style for all calendars and dates in the widget.",
+          "description": "Use one numeral style for all calendars or match each calendar's native digits.",
           "default": "inherit",
           "data": [
             { "title": "Inherit Extension Setting", "value": "inherit" },
             { "title": "Auto (Match Language)", "value": "auto" },
+            { "title": "Auto (Match Calendar)", "value": "calendar" },
             { "title": "Latin (0-9)", "value": "latin" },
             { "title": "Persian (۰-۹)", "value": "persian" },
             { "title": "Eastern Arabic (٠-٩)", "value": "arabic" }
@@ -158,10 +181,11 @@
       "type": "dropdown",
       "required": false,
       "title": "Primary Numerals",
-      "description": "Customize digits for the primary calendar. Secondary and tertiary calendars stay localized to the chosen language.",
+      "description": "Customize digits for the primary calendar, or pick Auto (Match Calendar) to give every calendar its native digits.",
       "default": "auto",
       "data": [
         { "title": "Auto (Match Language)", "value": "auto" },
+        { "title": "Auto (Match Calendar)", "value": "calendar" },
         { "title": "Latin (0-9)", "value": "latin" },
         { "title": "Persian (۰-۹)", "value": "persian" },
         { "title": "Eastern Arabic (٠-٩)", "value": "arabic" }
@@ -187,15 +211,18 @@
       "required": false,
       "title": "Calendar Card Font",
       "description": "Choose the font family used for Persian/Arabic SVG calendar cards and day badges (falls back gracefully if not installed).",
-      "default": "system",
+      "default": "vazir",
       "data": [
+        { "title": "Vazirmatn / IRANSans (Default)", "value": "vazir" },
         { "title": "System Default (Tahoma / Segoe UI / Geeza Pro)", "value": "system" },
         { "title": "B Yekan (Modern Persian)", "value": "yekan" },
-        { "title": "Vazirmatn / IRANSans", "value": "vazir" },
         { "title": "B Nazanin (Classic Persian)", "value": "nazanin" },
         { "title": "B Mitra / B Zar", "value": "mitra" },
         { "title": "IranNastaliq", "value": "nastaliq" },
-        { "title": "Arabic Modern (Cairo / Amiri)", "value": "arabic" }
+        { "title": "Noto Sans Arabic", "value": "noto-arabic" },
+        { "title": "IBM Plex Sans Arabic", "value": "ibm-arabic" },
+        { "title": "Tajawal (Modern Arabic)", "value": "tajawal" },
+        { "title": "Cairo / Amiri (Arabic)", "value": "arabic" }
       ]
     },
     {

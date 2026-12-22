@@ -288,7 +288,9 @@ export function getUiStrings(language: AppLanguage) {
       todayTitle: "تاریخ امروز",
       todaySearchPlaceholder: "برای کپی تاریخ عددی Enter بزنید...",
       openCalendar: "باز کردن تقویم ماهانه",
+      openToday: "نمایش تاریخ امروز",
       copy: "کپی",
+      copyFormats: "فرمت‌های کپی",
       copyAll: "کپی همه تقویم‌ها",
       copyNumeric: "کپی عددی",
       copyFull: "کپی کامل",
@@ -311,8 +313,8 @@ export function getUiStrings(language: AppLanguage) {
       viewGrid: "جدول ۷ ستونه",
       viewSplit: "لیست با پنل جانبی",
       viewList: "فهرست روزها",
-      showInfoPanel: "نمایش پنل اطلاعات",
-      hideInfoPanel: "مخفی کردن پنل اطلاعات",
+      showInfoPanel: "نمایش پنل مناسبت‌ها",
+      hideInfoPanel: "بستن پنل مناسبت‌ها",
       settings: "تنظیمات",
       syncOnlineHolidays: "همگام‌سازی آنلاین تعطیلات",
       offlineHolidaysActive: "تعطیلات آفلاین فعال است",
@@ -337,7 +339,9 @@ export function getUiStrings(language: AppLanguage) {
       todayTitle: "تاريخ اليوم",
       todaySearchPlaceholder: "اضغط Enter لنسخ التاريخ الرقمي...",
       openCalendar: "فتح التقويم الشهري",
+      openToday: "عرض تاريخ اليوم",
       copy: "نسخ",
+      copyFormats: "تنسيقات النسخ",
       copyAll: "نسخ جميع التواريخ",
       copyNumeric: "نسخ رقمي",
       copyFull: "نسخ كامل",
@@ -360,8 +364,8 @@ export function getUiStrings(language: AppLanguage) {
       viewGrid: "شبكة 7 أعمدة",
       viewSplit: "قائمة مع لوحة جانبية",
       viewList: "قائمة الأيام",
-      showInfoPanel: "إظهار لوحة المعلومات",
-      hideInfoPanel: "إخفاء لوحة المعلومات",
+      showInfoPanel: "إظهار لوحة المناسبات",
+      hideInfoPanel: "إخفاء لوحة المناسبات",
       settings: "الإعدادات",
       syncOnlineHolidays: "مزامنة العطلات عبر الإنترنت",
       offlineHolidaysActive: "العطلات المحلية نشطة",
@@ -385,7 +389,9 @@ export function getUiStrings(language: AppLanguage) {
     todayTitle: "Show Today's Date",
     todaySearchPlaceholder: "Press Enter to copy numeric date...",
     openCalendar: "Open Monthly Calendar",
+    openToday: "Show Today's Date",
     copy: "Copy",
+    copyFormats: "Copy Formats",
     copyAll: "Copy All Calendars",
     copyNumeric: "Copy Numeric",
     copyFull: "Copy Full",
@@ -408,8 +414,8 @@ export function getUiStrings(language: AppLanguage) {
     viewGrid: "7-Column Grid",
     viewSplit: "Split-Pane Day List",
     viewList: "Day List",
-    showInfoPanel: "Show Info Panel",
-    hideInfoPanel: "Hide Info Panel",
+    showInfoPanel: "Show Occasions Panel",
+    hideInfoPanel: "Hide Occasions Panel",
     settings: "Settings",
     syncOnlineHolidays: "Sync Holidays Online",
     offlineHolidaysActive: "Offline Holidays Active",
@@ -523,13 +529,31 @@ export function formatDigitsForLanguage(
   return String(input);
 }
 
+/**
+ * Resolves `calendar` numeral mode to the native script for each calendar:
+ * Persian -> Persian digits (۰-۹), Islamic -> Eastern Arabic digits (٠-٩),
+ * Gregorian -> Latin digits (0-9).
+ */
+export function resolveNumeralStyleForCalendar(
+  numeralStyle: NumeralStyle,
+  calendar?: CalendarSystem,
+): Exclude<NumeralStyle, "calendar"> {
+  if (numeralStyle !== "calendar") return numeralStyle;
+  if (calendar === "persian") return "persian";
+  if (calendar === "islamic") return "arabic";
+  if (calendar === "gregorian") return "latin";
+  return "auto";
+}
+
 export function formatDigitsWithStyle(
   input: string | number,
   numeralStyle: NumeralStyle,
   language: AppLanguage,
+  calendar?: CalendarSystem,
 ): string {
-  if (numeralStyle === "persian") return toPersianDigits(input);
-  if (numeralStyle === "arabic") return toArabicDigits(input);
-  if (numeralStyle === "latin") return String(input);
+  const effective = resolveNumeralStyleForCalendar(numeralStyle, calendar);
+  if (effective === "persian") return toPersianDigits(input);
+  if (effective === "arabic") return toArabicDigits(input);
+  if (effective === "latin") return String(input);
   return formatDigitsForLanguage(input, language);
 }
