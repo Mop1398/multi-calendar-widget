@@ -65,6 +65,7 @@ type CalendarViewMode = "table" | "season" | "grid" | "split" | "list";
 type CalendarViewPref = "remember" | CalendarViewMode;
 
 const CALENDAR_VIEW_STORAGE_KEY = "calendar-command-view-mode-v2";
+const EMPTY_YEARS: number[] = [];
 
 function arrangeWeeksForDisplay(cells: MultiCalendarCell[], isRtl: boolean): MultiCalendarCell[] {
   const ordered: MultiCalendarCell[] = [];
@@ -529,6 +530,7 @@ export default function CalendarViewCommand() {
     holidays: Record<string, HolidayEvent[]>;
   } | null>(null);
   const requestedYears = useMemo(() => {
+    if (!supportsHolidaySync(holidayCountry)) return EMPTY_YEARS;
     const firstMonth = viewMode === "season" ? Math.floor((currentMonth - 1) / 3) * 3 + 1 : currentMonth;
     const lastMonth = viewMode === "season" ? firstMonth + 2 : currentMonth;
     const first = getCalendarMonthBounds(primaryCalendar, currentYear, firstMonth, hijriOffset);
@@ -536,7 +538,7 @@ export default function CalendarViewCommand() {
     const start = new Date(first.startDate.getTime() - 6 * 86400000);
     const end = new Date(last.startDate.getTime() + (last.totalDays + 12) * 86400000);
     return [...new Set([...rollingHolidayYears(), ...holidayYearsForWindow(start, end)])].sort();
-  }, [primaryCalendar, currentYear, currentMonth, hijriOffset, viewMode]);
+  }, [holidayCountry, primaryCalendar, currentYear, currentMonth, hijriOffset, viewMode]);
   const { holidays: syncedHolidays } = useHolidaySync(holidayCountry, enableOnlineSync, requestedYears);
   const extraHolidays = useMemo(() => {
     if (manualHolidays?.country === holidayCountry && Object.keys(manualHolidays.holidays).length > 0) {

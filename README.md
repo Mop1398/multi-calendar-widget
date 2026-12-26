@@ -9,7 +9,7 @@ Open **Manage Widgets** and add **Multi-Calendar Widget**. Pick one of six layou
 - **Status** *(default)* — numeric date with a fitted occasion/date line below.
 - **Big Hero Day** — large day numbers with full date underneath.
 - **Stats Ring** — active calendars with year-progress rings.
-- **4-Day Tiles** — live analog clock for today and bold day badges for the next three days.
+- **4-Day Tiles** — minute-updating analog clock for today and bold day badges for the next three days.
 - **Multi-Calendar** — compact rows for 1–3 calendars (with optional minimal date-only mode).
 - **7-Day Week** — current week with green (today) and red (holiday/weekend) dots.
 
@@ -24,11 +24,11 @@ You can customize the click action (open calendar, open today, or copy), card wi
 
 | Monthly Card | Stats Ring Widget |
 | :---: | :---: |
-| ![Monthly Card](metadata/multi-calendar-widget-1.png) | ![Stats Ring Widget](metadata/multi-calendar-widget-2.png) |
+| ![Monthly Card](media/multi-calendar-widget-1.jpg) | ![Stats Ring Widget](media/multi-calendar-widget-2.jpg) |
 | **4-Day Tiles Widget** | **7-Day Week Widget** |
-| ![4-Day Tiles Widget](metadata/multi-calendar-widget-3.png) | ![7-Day Week Widget](metadata/multi-calendar-widget-4.png) |
+| ![4-Day Tiles Widget](media/multi-calendar-widget-3.jpg) | ![7-Day Week Widget](media/multi-calendar-widget-4.jpg) |
 | **7-Column Grid** | **Show Today's Date (Dark)** |
-| ![7-Column Grid](metadata/multi-calendar-widget-5.png) | ![Show Today's Date](metadata/multi-calendar-widget-6.png) |
+| ![7-Column Grid](media/multi-calendar-widget-5.jpg) | ![Show Today's Date](media/multi-calendar-widget-6.jpg) |
 
 ## Holidays & Privacy
 
