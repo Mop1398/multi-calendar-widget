@@ -33,3 +33,19 @@ Single source of truth for **Mandatory v1 Store Release** items and **Post-Relea
 - [ ] **Date Converter Revival:** Re-introduce `date-converter.tsx` (available in git commit `272f08f`) with three-way Jalali/Hijri/Gregorian input and quick-parse UX.
 - [ ] **Custom Holidays:** Store personal occasions, birthdays, and team holidays in `LocalStorage`.
 - [ ] **Menu-Bar & Countdown Command (`mode: "menu-bar"`):** Show today's date or countdowns (e.g., Nowruz / Ramadan) in the OS menu bar / tray.
+
+---
+
+## Release & Windows EOL Workflow
+
+- **Windows EOL setup (run once on any new Windows clone):**
+  ```powershell
+  git config --local core.autocrlf false
+  git config --local core.eol lf
+  ```
+  `.gitattributes` lives on `develop` only (`* text=auto eol=lf`, binary rules for `.png`/`.jpg`) so fresh clones keep LF without adding extra files to Store PRs.
+- **Branch layout & sync workflow:**
+  - `develop` holds repo-only files (`.agents/`, `tests/`, `docs/`, `LICENSE`, `.gitattributes`, and the `"test"` script in `package.json`).
+  - Do **not** merge `develop` directly into `release`. Copy only Store files: `git checkout develop -- src/ media/` (and update Store-only `README.md` if needed).
+  - Keep `main` and `release` identical by fast-forwarding `main`: `git checkout main && git merge --ff-only release && git push origin main`.
+  - Before `npm run publish` on `release`, remove any stray `stream-*.log` and `dist/`, verify `git status --short` is empty, and run `npm run lint`.
