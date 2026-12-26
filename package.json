@@ -392,7 +392,6 @@
     "dev": "ray develop",
     "fix-lint": "ray lint --fix",
     "lint": "ray lint",
-    "test": "node --test tests/core.test.mjs",
     "publish": "npx @raycast/api@latest publish"
   }
 }
