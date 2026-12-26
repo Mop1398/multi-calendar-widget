@@ -20,6 +20,16 @@ You can customize the click action (open calendar, open today, or copy), card wi
 - **Show Today's Date** — list or card view with quick copy formats (`/`, `-`, `.`, `DD/MM/YYYY`, `MM/DD/YYYY`, full text).
 - **View Calendar** — monthly card, 3-month, 7-column grid, split-pane, and day list views with a `Cmd+M` / `Ctrl+M` occasions panel and theme/font options.
 
+## Screenshots
+
+| Monthly Card | Stats Ring Widget |
+| :---: | :---: |
+| ![Monthly Card](media/multi-calendar-widget-1.jpg) | ![Stats Ring Widget](media/multi-calendar-widget-2.jpg) |
+| **4-Day Tiles Widget** | **7-Day Week Widget** |
+| ![4-Day Tiles Widget](media/multi-calendar-widget-3.jpg) | ![7-Day Week Widget](media/multi-calendar-widget-4.jpg) |
+| **7-Column Grid** | **Show Today's Date (Dark)** |
+| ![7-Column Grid](media/multi-calendar-widget-5.jpg) | ![Show Today's Date](media/multi-calendar-widget-6.jpg) |
+
 ## Holidays & Privacy
 
 Calendar conversions and bundled Iranian public holidays (`1403–1406`) work offline; other supported countries use built-in recurring rules. Dates outside published annual lists may be estimates, particularly for lunar observances.
