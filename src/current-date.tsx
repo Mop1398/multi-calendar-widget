@@ -52,7 +52,7 @@ import { holidayYearsForWindow, useHolidaySync } from "./utils/holiday-cache";
 type TodayViewMode = "list" | "cards";
 type TodayViewPref = "remember" | TodayViewMode;
 
-const TODAY_VIEW_STORAGE_KEY = "today-command-view-mode-v1";
+const TODAY_VIEW_STORAGE_KEY = "today-command-view-mode-v2";
 
 function getActiveCalendars(
   primary: CalendarSystem,
