@@ -10,7 +10,7 @@ import {
   launchCommand,
   LaunchType,
 } from "@raycast/api";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AppLanguage,
   CalendarSlot,
@@ -208,11 +208,16 @@ export default function TodayDateWidget() {
   const widgetSize = sanitizeWidgetSize(prefs.widgetSize);
   const hideRowAccessories = Boolean(prefs.widgetHideRowAccessories);
   const fontFamily = resolveCardFontFamily(sanitizeCardFont(prefs.cardFont));
+  const appearance = environment.appearance;
   const budgets = getBudgets(widgetSize, isRtl);
-  const activeCalendars = getOrderedActiveCalendars(
-    primaryCalendar,
-    secondaryCalendar,
-    tertiaryCalendar,
+  const activeCalendars = useMemo(
+    () =>
+      getOrderedActiveCalendars(
+        primaryCalendar,
+        secondaryCalendar,
+        tertiaryCalendar,
+      ),
+    [primaryCalendar, secondaryCalendar, tertiaryCalendar],
   );
   const copy = getUiStrings(language);
   const [clockNow, setClockNow] = useState<Date>(() => new Date());
@@ -233,14 +238,20 @@ export default function TodayDateWidget() {
     };
   }, []);
   const todayUtc = getLocalTodayUtcNoon(clockNow);
+  const todayKey = todayUtc.getTime();
+  const holidayYears = useMemo(
+    () =>
+      holidayYearsForWindow(
+        new Date(todayKey - 6 * 86400000),
+        new Date(todayKey + 6 * 86400000),
+      ),
+    [todayKey],
+  );
   const { holidays: extraHolidays, isLoading: isLoadingHolidays } =
     useHolidaySync(
       holidayCountry,
       Boolean(prefs.enableOnlineHolidaySync),
-      holidayYearsForWindow(
-        new Date(todayUtc.getTime() - 6 * 86400000),
-        new Date(todayUtc.getTime() + 6 * 86400000),
-      ),
+      holidayYears,
       true,
     );
 
@@ -248,40 +259,72 @@ export default function TodayDateWidget() {
     isRtl && value ? bidiIsolateRtl(value) : value;
   const numeric = (value: string) => (value ? bidiIsolateLtr(value) : value);
 
-  function getDay(date: Date) {
-    const entries = activeCalendars.map((calendar) =>
-      getLocalizedDateEntry(
-        calendar,
+  const getDay = useCallback(
+    (date: Date) => {
+      const entries = activeCalendars.map((calendar) =>
+        getLocalizedDateEntry(
+          calendar,
+          date,
+          language,
+          hijriOffset,
+          numeralStyle,
+        ),
+      );
+      const holidays = getHolidaysForMultiDate(
         date,
-        language,
+        holidayCountry,
         hijriOffset,
-        numeralStyle,
-      ),
-    );
-    const holidays = getHolidaysForMultiDate(
-      date,
-      holidayCountry,
+        extraHolidays,
+      );
+      const isWeekend = isWeekendJsDay(date.getUTCDay(), weekendDays);
+      const isOff = isWeekend || holidays.some((holiday) => holiday.isHoliday);
+      const holidayText = holidays.map((holiday) => holiday.title).join(" · ");
+      return {
+        id: date.toISOString().slice(0, 10),
+        entries,
+        main: entries[0],
+        holidays,
+        holidayText,
+        isOff,
+        note: holidayText || (isWeekend ? copy.weekend : ""),
+        isToday: date.getTime() === todayKey,
+        copyText: entries.map((entry) => entry.fullFormatted).join(" | "),
+      };
+    },
+    [
+      activeCalendars,
+      language,
       hijriOffset,
+      numeralStyle,
+      holidayCountry,
       extraHolidays,
-    );
-    const isWeekend = isWeekendJsDay(date.getUTCDay(), weekendDays);
-    const isOff = isWeekend || holidays.some((holiday) => holiday.isHoliday);
-    const holidayText = holidays.map((holiday) => holiday.title).join(" · ");
-    return {
-      id: date.toISOString().slice(0, 10),
-      entries,
-      main: entries[0],
-      holidays,
-      holidayText,
-      isOff,
-      note: holidayText || (isWeekend ? copy.weekend : ""),
-      isToday: date.getTime() === todayUtc.getTime(),
-      copyText: entries.map((entry) => entry.fullFormatted).join(" | "),
-    };
-  }
+      weekendDays,
+      copy.weekend,
+      todayKey,
+    ],
+  );
 
-  const today = getDay(todayUtc);
+  const today = useMemo(() => getDay(new Date(todayKey)), [getDay, todayKey]);
   const primaryEntry = today.main;
+  const tileDays = useMemo(() => {
+    if (widgetFace !== "tiles") return [];
+    return Array.from({ length: 4 }, (_, index) => {
+      const day = getDay(new Date(todayKey + index * 86400000));
+      return {
+        day,
+        badgeSvg:
+          index === 0
+            ? ""
+            : buildBigDayBadgeSvg(
+                day.main.dayFormatted,
+                appearance,
+                day.isOff,
+                false,
+                fontFamily,
+              ),
+      };
+    });
+  }, [widgetFace, getDay, todayKey, appearance, fontFamily]);
 
   // Put each occasion and each calendar on its own isolated line so RTL/LTR never collide.
   const dayTooltip = (day: ReturnType<typeof getDay>) => {
@@ -582,15 +625,12 @@ export default function TodayDateWidget() {
   // a live-ticking analog clock SVG (NO digital time!) with a live seconds-sweep bezel,
   // and the next 3 days display oversized bold day glyphs with primary month & year.
   if (widgetFace === "tiles") {
-    const days = Array.from({ length: 4 }, (_, index) =>
-      getDay(new Date(todayUtc.getTime() + index * 86400000)),
-    );
     return (
       <Widget.Gauges
         variant={Widget.Gauges.Variant.Ring}
         isLoading={isLoadingHolidays}
       >
-        {days.map((day, index) => {
+        {tileDays.map(({ day, badgeSvg }, index) => {
           const monthYear = `${day.main.monthName} ${day.main.yearFormatted}`;
           if (index === 0) {
             return (
@@ -598,11 +638,7 @@ export default function TodayDateWidget() {
                 key={day.id}
                 id={day.id}
                 icon={{
-                  source: buildAnalogClockSvg(
-                    clockNow,
-                    environment.appearance,
-                    day.isOff,
-                  ),
+                  source: buildAnalogClockSvg(clockNow, appearance, day.isOff),
                 }}
                 fraction={Math.max(0.02, clockNow.getSeconds() / 60)}
                 color={day.isOff ? Color.Red : Color.Green}
@@ -621,15 +657,7 @@ export default function TodayDateWidget() {
             <Widget.Gauges.Item
               key={day.id}
               id={day.id}
-              icon={{
-                source: buildBigDayBadgeSvg(
-                  day.main.dayFormatted,
-                  environment.appearance,
-                  day.isOff,
-                  false,
-                  fontFamily,
-                ),
-              }}
+              icon={{ source: badgeSvg }}
               fraction={day.isOff ? 1 : 0}
               color={day.isOff ? Color.Red : undefined}
               value={directional(compactWeekdayForTile(day.main, language))}
