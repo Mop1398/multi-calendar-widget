@@ -64,7 +64,7 @@ import {
 type CalendarViewMode = "table" | "season" | "grid" | "split" | "list";
 type CalendarViewPref = "remember" | CalendarViewMode;
 
-const CALENDAR_VIEW_STORAGE_KEY = "calendar-command-view-mode-v1";
+const CALENDAR_VIEW_STORAGE_KEY = "calendar-command-view-mode-v2";
 
 function arrangeWeeksForDisplay(cells: MultiCalendarCell[], isRtl: boolean): MultiCalendarCell[] {
   const ordered: MultiCalendarCell[] = [];
@@ -584,6 +584,7 @@ export default function CalendarViewCommand() {
   );
 
   const quarterMonths = useMemo(() => {
+    if (viewMode !== "season") return [];
     const quarterStart = Math.floor((currentMonth - 1) / 3) * 3 + 1;
     return [quarterStart, quarterStart + 1, quarterStart + 2].map((m) =>
       generateMultiCalendarMonth(primaryCalendar, currentYear, m, {
@@ -599,6 +600,7 @@ export default function CalendarViewCommand() {
       }),
     );
   }, [
+    viewMode,
     primaryCalendar,
     currentYear,
     currentMonth,

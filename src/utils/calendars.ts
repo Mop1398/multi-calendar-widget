@@ -113,16 +113,41 @@ export function jalaliToGregorian(
   };
 }
 
+// Module-level cached ICU formatters to avoid constructing hundreds of
+// `Intl.DateTimeFormat` instances per command launch or month render.
+const PERSIAN_FULL_FORMATTER = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  timeZone: "UTC",
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const PERSIAN_MONTH_NUM_FORMATTER = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  timeZone: "UTC",
+  month: "numeric",
+});
+const ISLAMIC_FULL_FORMATTER = new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", {
+  timeZone: "UTC",
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const ISLAMIC_MONTH_NUM_FORMATTER = new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", {
+  timeZone: "UTC",
+  month: "numeric",
+});
+const GREGORIAN_FULL_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
 export function getPersianDate(date: Date, usePersianDigits = true): PersianDateInfo {
   const safeDate = normalizeUtcDate(date);
-  const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-    timeZone: "UTC",
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-  const parts = formatter.formatToParts(safeDate);
+  const parts = PERSIAN_FULL_FORMATTER.formatToParts(safeDate);
   const weekday = parts.find((p) => p.type === "weekday")?.value || "";
   const monthName = parts.find((p) => p.type === "month")?.value || "";
   const dayNum = parseInt(toEnglishDigits(parts.find((p) => p.type === "day")?.value || "1"), 10) || 1;
@@ -130,15 +155,7 @@ export function getPersianDate(date: Date, usePersianDigits = true): PersianDate
 
   let monthIndex = PERSIAN_MONTHS.findIndex((m) => m === monthName || monthName.includes(m));
   if (monthIndex === -1) {
-    const numVal = parseInt(
-      toEnglishDigits(
-        new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-          timeZone: "UTC",
-          month: "numeric",
-        }).format(safeDate),
-      ),
-      10,
-    );
+    const numVal = parseInt(toEnglishDigits(PERSIAN_MONTH_NUM_FORMATTER.format(safeDate)), 10);
     monthIndex = numVal >= 1 && numVal <= 12 ? numVal - 1 : 0;
   }
   const monthNum = monthIndex + 1;
@@ -174,14 +191,7 @@ export function getIslamicDate(date: Date, offsetDays = 0, usePersianDigits = tr
   const safeDate = normalizeUtcDate(date);
   const safeOffset = Number.isFinite(offsetDays) ? Math.trunc(offsetDays) : 0;
   const adjustedDate = new Date(safeDate.getTime() + safeOffset * 86400000);
-  const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", {
-    timeZone: "UTC",
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-  const parts = formatter.formatToParts(adjustedDate);
+  const parts = ISLAMIC_FULL_FORMATTER.formatToParts(adjustedDate);
   const weekday = parts.find((p) => p.type === "weekday")?.value || "";
   const rawMonth = parts.find((p) => p.type === "month")?.value || "";
   const dayNum = parseInt(toEnglishDigits(parts.find((p) => p.type === "day")?.value || "1"), 10) || 1;
@@ -189,15 +199,7 @@ export function getIslamicDate(date: Date, offsetDays = 0, usePersianDigits = tr
 
   let monthIndex = ISLAMIC_MONTHS.findIndex((m) => rawMonth.includes(m.replace("‌", "")) || m.includes(rawMonth));
   if (monthIndex === -1) {
-    const numVal = parseInt(
-      toEnglishDigits(
-        new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura", {
-          timeZone: "UTC",
-          month: "numeric",
-        }).format(adjustedDate),
-      ),
-      10,
-    );
+    const numVal = parseInt(toEnglishDigits(ISLAMIC_MONTH_NUM_FORMATTER.format(adjustedDate)), 10);
     monthIndex = numVal >= 1 && numVal <= 12 ? numVal - 1 : 0;
   }
   const cleanMonth = ISLAMIC_MONTHS[monthIndex] || rawMonth;
@@ -224,14 +226,7 @@ export function getIslamicDate(date: Date, offsetDays = 0, usePersianDigits = tr
 
 export function getGregorianDate(date: Date): GregorianDateInfo {
   const safeDate = normalizeUtcDate(date);
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-  const parts = formatter.formatToParts(safeDate);
+  const parts = GREGORIAN_FULL_FORMATTER.formatToParts(safeDate);
   const weekday = parts.find((p) => p.type === "weekday")?.value || "";
   const month = parts.find((p) => p.type === "month")?.value || "";
   const day = parts.find((p) => p.type === "day")?.value || "1";
