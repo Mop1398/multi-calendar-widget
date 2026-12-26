@@ -8,7 +8,7 @@
 /* eslint-disable @typescript-eslint/ban-types */
 
 type ExtensionPreferences = {
-  /** Language - Select interface language, month names, weekday headers, and directional layout. */
+  /** Calendar Script & Labels - Choose English, Persian, or Arabic for calendar month names, weekday headers, and date layout (menus stay in English). */
   "language": "en" | "fa" | "ar",
   /** Primary Numerals - Customize digits for the primary calendar, or pick Auto (Match Calendar) to give every calendar its native digits. */
   "numeralStyle": "auto" | "calendar" | "latin" | "persian" | "arabic",
