@@ -167,14 +167,20 @@ export function useHolidaySync(country: CountryCode, enabled: boolean, years: nu
       const now = Date.now();
       const allFresh = cached.every((entry) => entry !== undefined && now - entry.updatedAt < CACHE_MAX_AGE);
       if (active && (!enabled || !waitForRefresh || allFresh)) {
+        const merged: HolidayMap = Object.assign({}, ...cached.map((entry) => entry?.holidays ?? {}));
         setResult({
           key: requestKey,
-          holidays: Object.assign({}, ...cached.map((entry) => entry?.holidays ?? {})),
+          holidays: Object.keys(merged).length > 0 ? merged : EMPTY_HOLIDAYS,
         });
       }
       if (!enabled) return;
       const refreshed = await syncHolidayYears(country, requestedYears);
-      if (active) setResult({ key: requestKey, holidays: refreshed.holidays });
+      if (active) {
+        setResult({
+          key: requestKey,
+          holidays: Object.keys(refreshed.holidays).length > 0 ? refreshed.holidays : EMPTY_HOLIDAYS,
+        });
+      }
     }
     void load();
     return () => {
