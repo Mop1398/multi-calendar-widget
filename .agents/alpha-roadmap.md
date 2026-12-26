@@ -1,40 +1,35 @@
-# Alpha Release Roadmap (Raycast Store Ready)
+# Multi-Calendar Widget Roadmap
 
-This roadmap tracks the remaining steps to take **Multi-Calendar Widget** to an Alpha / Raycast Store-ready release.
+Single source of truth for **Mandatory v1 Store Release** items and **Post-Release Updates (v1.1+)**.
 
-## 1. Replace Extension Icon (`assets/command-icon.png`)
+---
 
-- [ ] Design and replace the placeholder icon with a clean **512×512 PNG** icon.
-- [ ] Verify high contrast and legibility on both Light and Dark Raycast themes with minimal/no small text.
-- [ ] Follow Raycast Store Icon Guidelines and validate with `npm run lint` (`validate extension icons`).
+## Part 1 — Mandatory for v1 Store Release (الزامی برای انتشار اول در Raycast Store)
 
-## 2. Capture Official Raycast Store Screenshots (`metadata/`)
+1. **Extension Icon (`assets/command-icon.png`)**
+   - [x] Finalize custom **512×512 PNG** icon (transparent background installed in `assets/command-icon.png`).
+   - [x] Validate via `npm run lint` (`validate extension icons`).
+2. **Store-Ready Docs & Repo Cleanup (`README.md`, `CHANGELOG.md`, `docs/`)**
+   - [x] Tighten `README.md` (widget-focused, concise, privacy/ToS disclosed for `Nager.Date` and `docs/IRAN_HOLIDAY_DATA.md`).
+   - [x] Tighten `CHANGELOG.md` under `## [Initial Release] - {PR_MERGE_DATE}`.
+   - [x] Remove unused `src/date-converter.tsx` (preserved in git history at commit `272f08f`) and stray root `stream-*.log` files.
+   - [x] Consolidate roadmaps into this single file and remove duplicate `docs/ROADMAP_AND_BACKLOG.md`.
+   - [x] Sync `docs/EARLY_RELEASE_ARCHITECTURE.md` with the current widget and command implementation.
+   - [ ] Publish from a clean `release` branch without `.agents/` (confirmed `@raycast/api`'s `copyDir` does not auto-exclude `.agents/`).
+3. **Official Store Screenshots (`metadata/`)**
+   - [x] Capture 3–6 crisp screenshots using Raycast's built-in **Capture Window** action (2000×1250 PNG) and place them inside `metadata/` (6 screenshots `multi-calendar-widget-1.png` through `multi-calendar-widget-6.png` verified).
+   - [x] Remove raw development captures in `screenshots/` once `metadata/` is complete.
+4. **Developer Handle & Publish (`package.json`)**
+   - [x] Create/check your Raycast handle (username) at `raycast.com` (Profile settings) and replace `"author": "developer"` in `package.json` (`"Mammad"`, live-validated by `ray lint`).
+   - [x] Run final verification: `npm test`, `npm run lint`, `npm run build` (metadata, icon, author, tests, ESLint, Prettier all green).
+   - [ ] Authenticate with `npx ray login` and run `npm run publish` from the clean `release` branch (opens a Draft PR on `raycast/extensions`).
 
-- [ ] Use Raycast's built-in **Capture Window** action (2000×1250 PNG) to capture 3–6 clean screenshots showcasing:
-  - Root Search widgets (Status, 4-Day Tiles with live analog clock, Multi-Calendar Rows)
-  - Monthly Card (`View Calendar`)
-  - 7-Column Grid
-  - `Ctrl+M` / `Cmd+M` Occasions Side Panel
-  - `Show Today's Date` Cards view
-- [ ] Place final screenshots in `metadata/` and remove or archive the raw dev screenshots in `screenshots/`.
+---
 
-## 3. Finalize README & Options Documentation (`README.md`, `CHANGELOG.md`)
+## Part 2 — Post-Release Updates (آپدیت‌های پس از انتشار — v1.1+)
 
-- [ ] Document all commands, 6 widget faces, and preferences/options clearly:
-  - Language (`en`, `fa`, `ar`), `Auto (Match Calendar)` numerals, and Card Fonts (`Vazirmatn / IRANSans`, `Noto Sans Arabic`, `IBM Plex Sans Arabic`, `Tajawal`, classic Persian fonts, system fallback)
-  - Visual Themes (`Auto`, `Classic Seasonal`, `Light`, `Dark`)
-  - `Widget Click Action` (`View Calendar`, `Show Today's Date`, `Copy Date / Line`), `Widget Card Width`, and `Multi-Calendar Minimal Rows`
-  - Holiday Countries, offline data coverage, optional online sync, and macOS/Windows keyboard shortcuts
-- [ ] Remove or clean up archived/unused files (e.g., review unused `src/date-converter.tsx`) and update `CHANGELOG.md` for the Alpha / initial release.
-
-## 4. Add Configurable Copy Date Divider Preference (`-`, `/`, `.`, etc.)
-
-- [ ] Add an extension preference (e.g., `copyDateSeparator` dropdown/custom option) allowing users to choose their default numeric date separator (`/`، `-`، `.`، or custom character).
-- [ ] Apply the selected separator automatically to primary copy actions (including widget click-to-copy and numeric copy across commands), in addition to the existing `Copy Formats` submenu.
-- [ ] Add unit tests in `tests/core.test.mjs` covering separator sanitization and formatted copy outputs.
-
-## 5. Set Developer ID & Publish Build to Raycast (`package.json`)
-
-- [ ] Replace `"author": "developer"` in `package.json` with the real Raycast Store username/handle.
-- [ ] Run full pre-ship verification: `npm test`, `npm run lint`, `npm run build`, macOS + Windows smoke tests, and NVDA/keyboard accessibility review.
-- [ ] Commit the clean release state and submit/publish the build to Raycast (`npm run publish` / Store PR).
+- [ ] **Configurable Copy Date Divider (`copyDateSeparator`):** Allow users to choose their default numeric separator (`/`، `-`، `.`، or custom character) in extension preferences for primary copy actions and widget click-to-copy, alongside unit tests in `tests/core.test.mjs`.
+- [ ] **Expandable Occasions Chip & Panel:** Revisit the chevron chip below Monthly / 3-Month cards (see `.agents/furtherSuggestions.md` for the SVG `direction="rtl"` + `text-anchor="start"` note).
+- [ ] **Date Converter Revival:** Re-introduce `date-converter.tsx` (available in git commit `272f08f`) with three-way Jalali/Hijri/Gregorian input and quick-parse UX.
+- [ ] **Custom Holidays:** Store personal occasions, birthdays, and team holidays in `LocalStorage`.
+- [ ] **Menu-Bar & Countdown Command (`mode: "menu-bar"`):** Show today's date or countdowns (e.g., Nowruz / Ramadan) in the OS menu bar / tray.

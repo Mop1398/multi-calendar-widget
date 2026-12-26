@@ -1,65 +1,36 @@
 # Multi-Calendar Widget
 
-**Alpha preview (0.1.0-alpha)** for Raycast on **macOS and Windows**.
-
-See Persian (Solar Hijri / Jalali), Islamic (Lunar Hijri), and Gregorian dates at a glance. Combine up to three calendars, browse upcoming and past dates, and discover holidays with the calendar configuration that suits you.
+View Persian (Jalali), Islamic (Hijri), and Gregorian dates and holidays in Raycast on macOS and Windows.
 
 ## Widgets
 
-Open **Manage Widgets** in Raycast and add **Multi-Calendar Widget**. Choose from six native layouts in the widget settings:
+Open **Manage Widgets** and add **Multi-Calendar Widget**. Pick one of six layouts in widget preferences:
 
-- **Status** (default) — today's date in large numeric type, with a priority-fitted line below (primary date → occasion → extra calendars) and an occasion-first hover tooltip.
-- **Big Hero Day** — prominent ring-free day numbers with primary month and year always preserved below.
-- **Stats Ring** — each active calendar with its year progress ring; when only one calendar is enabled, a standalone year-progress percentage card is added.
-- **4-Day Tiles** — uses Raycast's large `Widget.Gauges` rings: today features a big live-ticking analog clock SVG (hands + seconds bezel sweep, no digital time), and the next three days display oversized bold day-number glyphs with primary month/year and multiline ring tooltips.
-- **Multi-Calendar** — compact rows for up to three calendars with BiDi-safe numeric dates, width-aware occasion labels, and full hover tooltips on every row.
-- **7-Day Week** — the current week starting from your configured first day of week, showing clean green (today) and red (holiday/weekend) indicators without yellow observance clutter.
+- **Status** *(default)* — numeric date with a fitted occasion/date line below.
+- **Big Hero Day** — large day numbers with full date underneath.
+- **Stats Ring** — active calendars with year-progress rings.
+- **4-Day Tiles** — live analog clock for today and bold day badges for the next three days.
+- **Multi-Calendar** — compact rows for 1–3 calendars (with optional minimal date-only mode).
+- **7-Day Week** — current week with green (today) and red (holiday/weekend) dots.
 
-Use **Widget Card Width** (`Compact`, `Medium`, `Wide`) to tune text budgets for the card size you place in Root Search. The widget can inherit the extension's calendar selections or override them independently. Choose English, Persian, or Arabic and set numeral style separately.
-
-### RTL text priority & tooltips
-
-In narrow Raycast widget cards, Persian and Arabic text can clip visually at the start if allowed to overflow. To prevent that, widget labels use Unicode BiDi isolation (`RLI`/`PDI` and `LRI`/`PDI`) together with priority-based logical fitting:
-
-1. **Primary calendar date** (weekday / day / month) — always preserved.
-2. **Primary occasion / holiday / weekend note** — shown only when it fits completely.
-3. **Secondary / tertiary calendar dates** — shown only when higher-priority items also fit.
-
-Full untruncated dates and occasion details are always placed in each item's hover `tooltip`.
+You can customize the click action (open calendar, open today, or copy without closing Raycast), card width (`Compact` / `Medium` / `Wide`), independent calendar overrides, language (`en` / `fa` / `ar`), and numeral style. Full dates and occasions appear in hover tooltips.
 
 ## Commands
 
-- **Show Today's Date** — view and copy dates across the selected calendars in list mode or customizable SVG card mode (with selectable Persian/Arabic card fonts).
-- **View Calendar** — browse monthly cards, three-month quarters, seven-column grids, split-pane detail lists, and daily lists with holiday details.
+- **Show Today's Date** — list or card view with quick copy formats (`/`, `-`, `.`, `DD/MM/YYYY`, `MM/DD/YYYY`, full text).
+- **View Calendar** — monthly card, 3-month, 7-column grid, and list views with a `Cmd+M` / `Ctrl+M` occasions panel and theme/font options.
 
-The extension supports customizable week starts, weekends, Hijri moon-sighting offset (`-2` to `+2`), and auto, seasonal, light, and dark visual themes.
+## Holidays & Privacy
 
-## Holidays and privacy
+Calendar conversions and bundled Iran public holidays (`1403–1406`) work offline; other countries use built-in recurring rules. See [Iran Holiday Data](docs/IRAN_HOLIDAY_DATA.md) for sources.
 
-Calendar calculations and the bundled Iran holiday data work offline. All date formatting is anchored to the local OS calendar day encoded at UTC noon with explicit `timeZone: "UTC"` formatting so dates stay consistent across timezones.
+Optional online holiday sync via [Nager.Date](https://date.nager.at/) supports `EG`, `IQ`, `US`, and `GB`. It is disabled by default, requires no API key, and caches results locally. See the [terms of service](https://nagerholidays.com/legal/termsofservice).
 
-The annual public holiday lists for Solar Hijri years 1403–1406 are included, with observance coverage varying by year. Other countries use built-in recurring holiday rules. Dates outside published annual coverage may be estimates, especially for lunar observances.
-
-Optional online holiday sync supports Egypt (`EG`), Iraq (`IQ`), the United States (`US`), and the United Kingdom (`GB`) through [Nager.Date](https://date.nager.at/). It requests public holidays by country and year, caches the results locally, and requires no API key or account. Sync is disabled by default. See the [provider's terms of service](https://nagerholidays.com/legal/termsofservice) for usage conditions.
-
-The source and update process for the Iranian holiday data are documented in [Iran Holiday Data](docs/IRAN_HOLIDAY_DATA.md).
-
-## Store submission & build notes
-
-Before submitting to the Raycast Store:
-
-- Replace `"author": "developer"` in `package.json` with your Raycast account username.
-- Replace raw captures in `screenshots/` with 3–6 clean screenshots inside `metadata/` (taken via Raycast's **Capture Window** command).
-- Verify both macOS and Windows behavior if targeting `["macOS", "Windows"]`.
-
-## Local development
-
-Requires Raycast with Widgets support (2.16 or later) and Node.js 22+ (tested on Node 24).
+## Development
 
 ```bash
 npm ci
 npm test
 npm run lint
-npm run build
 npm run dev
 ```

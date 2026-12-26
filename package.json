@@ -4,7 +4,7 @@
   "title": "Multi-Calendar Widget",
   "description": "View Persian (Jalali), Islamic (Hijri), and Gregorian dates and holidays in customizable widgets and calendars.",
   "icon": "command-icon.png",
-  "author": "developer",
+  "author": "Mammad",
   "platforms": ["macOS", "Windows"],
   "categories": [
     "Productivity",

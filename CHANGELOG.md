@@ -1,8 +1,8 @@
 # Multi-Calendar Widget Changelog
 
-## [Initial Alpha Preview (0.1.0-alpha)] - {PR_MERGE_DATE}
+## [Initial Release] - {PR_MERGE_DATE}
 
-- Display Persian (Jalali), Islamic (Hijri), and Gregorian dates with six customizable Root Search widget layouts.
-- Browse monthly and quarterly calendars, a seven-column grid, and daily holiday lists.
-- Configure calendar order, language, numeral style, week starts, weekends, and visual themes.
-- Include offline Iranian public holidays for Solar Hijri years 1403–1406 and optional keyless sync for supported countries.
+- Six Root Search widget layouts for Persian (Jalali), Islamic (Hijri), and Gregorian dates, including a live analog clock in **4-Day Tiles**, configurable click actions, non-closing copy feedback, and BiDi-safe RTL fitting.
+- **Show Today's Date** and **View Calendar** commands with Monthly, 3-Month, 7-Column Grid, Split-Pane, and List views, a `Cmd+M` / `Ctrl+M` occasions panel, and quick **Copy Formats**.
+- **Auto (Match Calendar)** numerals, Persian/Arabic card fonts (`Vazirmatn / IRANSans` default), seasonal/auto/light/dark themes, and Hijri offset support.
+- Offline Iranian holidays (`1403–1406`), UTC-anchored timezone-safe calculations, optional keyless holiday sync via Nager.Date, and macOS + Windows support.

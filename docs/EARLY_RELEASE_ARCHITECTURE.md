@@ -1,6 +1,6 @@
 # Multi-Calendar Widget — Architecture & Design Guide
 
-این سند معماری فعلی اکستنشن چندتقویمی ریکست (`multi-calendar-widget`) را پس از ماژولارسازی `src/utils/` و بهبودهای ویجت، RTL، تایم‌زون و پشتیبانی دوپلتفرمی (macOS و Windows) مستند می‌کند.
+این سند معماری فعلی اکستنشن چندتقویمی ریکست (`multi-calendar-widget`) را پس از ماژولارسازی `src/utils/` و آماده‌سازی برای **v1.0** روی macOS و Windows مستند می‌کند.
 
 ---
 
@@ -10,34 +10,42 @@
 
 | فایل | مسئولیت |
 | :--- | :--- |
-| `src/utils/types.ts` | تایپ‌های مشترک و توابع `sanitize*` برای جلوگیری از کرش روی تنظیمات نامعتبر |
-| `src/utils/themes.ts` | پالت‌های فصلی (`SEASONAL_PALETTES`)، حل تم (`resolveEffectiveTheme`)، ابزارهای SVG/XML و فونت کراس‌پلتفرم (`SVG_FONT_FAMILY`) |
-| `src/utils/i18n.ts` | نام ماه‌ها و روزهای هفته (`en` / `fa` / `ar`)، تبدیل ارقام، ایزوله‌سازی BiDi (`RLI/PDI` و `LRI/PDI`) و موتور اولویت‌دار `fitPrioritizedSegments` / `truncateLogical` |
-| `src/utils/calendars.ts` | محاسبات تقویم شمسی، قمری (ام‌القری) و میلادی با `timeZone: "UTC"` و `getLocalTodayUtcNoon()` از ساعت سیستم‌عامل |
+| `src/utils/types.ts` | تایپ‌های مشترک و توابع `sanitize*` (شامل `sanitizeWidgetClickAction` و `sanitizeCardFont`) برای جلوگیری از کرش روی تنظیمات نامعتبر |
+| `src/utils/themes.ts` | پالت‌های فصلی (`SEASONAL_PALETTES`)، حل تم (`resolveEffectiveTheme`)، فونت کارت‌ها (`resolveCardFontFamily` با پیش‌فرض `Vazirmatn / IRANSans` و فونت‌های عربی)، `buildAnalogClockSvg` و `buildBigDayBadgeSvg` |
+| `src/utils/i18n.ts` | نام ماه‌ها و روزهای هفته (`en` / `fa` / `ar`)، تبدیل ارقام و `Auto (Match Calendar)`، ایزوله‌سازی BiDi (`RLI/PDI` و `LRI/PDI`) و موتور اولویت‌دار `fitPrioritizedSegments` / `truncateLogical` |
+| `src/utils/calendars.ts` | محاسبات تقویم شمسی، قمری (ام‌القری) و میلادی با `timeZone: "UTC"`، `getLocalTodayUtcNoon()` و `buildCopyFormatVariants` |
 | `src/utils/holidays.ts` | دیتاست تعطیلات آفلاین ۱۰ کشور (`IR`, `SA`, `EG`, `IQ`, `JO`, `AE`, `QA`, `KW`, `US`, `GB`) به‌علاوه `iran-holidays.json` (۱۴۰۳–۱۴۰۶) |
-| `src/utils/holiday-cache.ts` | کش محلی `LocalStorage` و همگام‌سازی اختیاری آنلاین Nager.Date برای `EG`, `IQ`, `US`, `GB` |
+| `src/utils/holiday-cache.ts` | کش محلی `LocalStorage` و همگام‌سازی اختیاری آنلاین Nager.Date برای `EG`, `IQ`, `US`, `GB` (پیش‌فرض خاموش) |
 | `src/utils/date.ts` | facade اصلی و تابع `generateMultiCalendarMonth` |
 
 ---
 
-## ۲. شش چهره بومی ویجت (`src/widgets/today-date.tsx`)
+## ۲. شش چهره ویجت (`src/widgets/today-date.tsx`)
 
-تمامی ۶ چهره با کامپوننت‌های بومی Raycast Widget API رندر می‌شوند (بدون وابستگی به SVG در ویجت):
+- **اکشن کلیک و کپی:** قابل تنظیم از طریق `widgetClickAction` (`View Calendar` پیش‌فرض، `Show Today's Date`، یا `Copy`). کپی با `Clipboard.copy` انجام می‌شود تا ریکست بسته نشود و پیام کوتاه `✅ Copied!` به‌مدت ۱.۸ ثانیه نمایش داده شود.
+- **منوی کلیک‌راست تمیز:** بدون اکشن‌های تکراری سطح کانتینر و بدون گزینه تکراری تنظیمات اکستنشن.
 
 | چهره (`widgetFace`) | کامپوننت | ویژگی کلیدی |
 | :--- | :--- | :--- |
-| **`status`** (پیش‌فرض) | `Widget.Stats` (۱ آیتم) | تاریخ عددی برجسته + عنوان تک‌خطی اولویت‌دار (تاریخ اصلی ← مناسبت ← تقویم‌های بعدی) |
+| **`status`** (پیش‌فرض) | `Widget.Stats` (۱ آیتم) | تاریخ عددی برجسته بدون رینگ + عنوان تک‌خطی اولویت‌دار + تولتیپ چندخطی |
+| **`hero`** | `Widget.Stats` | عدد روز بزرگ بدون رینگ + نمایش روز هفته، روز، ماه و سال در خط پایین |
 | **`stats`** | `Widget.Stats` | رینگ پیشرفت سال برای هر تقویم؛ در حالت تک‌تقویم یک کارت درصد پیشرفت سال اضافه می‌شود |
-| **`hero`** | `Widget.Stats` | عدد روز برجسته + رینگ پیشرفت ماه رنگی (سبز/نارنجی/قرمز) + تولتیپ کامل روی همه تقویم‌ها |
-| **`tiles`** | `Widget.Stats` (۴ روز) | امروز و ۳ روز آینده با نشانگر رنگی تعطیلات/پایان هفته (قرمز)، امروز (سبز) و مناسبت (نارنجی) |
-| **`week`** | `Widget.List` (`Rows`) | ۷ روز هفته جاری شروع‌شده از `firstDayOfWeek` با عنوان اولویت‌دار و تولتیپ کامل |
-| **`rows`** | `Widget.List` (`Rows`) | ردیف‌های فشرده برای ۱ تا ۳ تقویم با تولتیپ کامل روی **تمامی** ردیف‌ها |
+| **`tiles`** | `Widget.Gauges` (`Ring`) | امروز با ساعت عقربه‌ای زنده SVG (بدون ساعت دیجیتال) و ۳ روز آینده با بج بزرگ و بولد عدد روز |
+| **`week`** | `Widget.List` (`Rows`) | ۷ روز هفته جاری با نشانگر تمیز سبز (امروز) و قرمز (تعطیل/پایان هفته) و تولتیپ کامل |
+| **`rows`** | `Widget.List` (`Rows`) | ردیف‌های فشرده برای ۱ تا ۳ تقویم با BiDi امن، حالت اختیاری `Minimal Rows` و تولتیپ کامل |
 
 ---
 
-## ۳. اولویت‌بندی متن فارسی/عربی (RTL) و تایم‌زون
+## ۳. فرمان‌ها (`src/current-date.tsx` و `src/calendar-view.tsx`)
 
-- **جلوگیری از برش از ابتدای جمله در RTL:** به‌جای تکیه صرف به `\u200F`، از ایزوله‌سازی واقعی Unicode (`\u2067...\u2069` و `\u2066...\u2069`) همراه با `fitPrioritizedSegments` استفاده می‌شود:
+- **`Show Today's Date`:** نمایش لیست یا کارت‌های SVG با زیرمنوی `Copy Formats` (`/`، `-`، `.`، `DD/MM/YYYY`، `MM/DD/YYYY` و کامل).
+- **`View Calendar`:** پنج نمای همگام (`Monthly Card`، `3-Month`، `7-Column Grid`، `Split-Pane`، `Day List`) به‌همراه پنل جانبی مناسبات ماه/فصل (`Cmd+M` / `Ctrl+M` در نماهای ماهانه و ۳ ماهه) و زیرمنوی `Copy Formats`.
+
+---
+
+## ۴. اولویت‌بندی متن فارسی/عربی (RTL) و تایم‌زون
+
+- **جلوگیری از برش از ابتدای جمله در RTL:** استفاده از ایزوله‌سازی Unicode (`\u2067...\u2069` و `\u2066...\u2069`) همراه با `fitPrioritizedSegments`:
   1. اولویت ۱ (الزامی): روز، ماه و روز هفته تقویم اصلی.
   2. اولویت ۲ (اختیاری): مناسبت/تعطیلی/پایان هفته (فقط اگر کامل جا شود).
   3. اولویت ۳+ (اختیاری): تاریخ تقویم‌های دوم و سوم (فقط اگر اولویت‌های بالاتر جا شده باشند).
@@ -45,7 +53,7 @@
 
 ---
 
-## ۴. تست، بیلد و اجرا
+## ۵. تست، بیلد و اجرا
 
 ```bash
 npm ci
