@@ -15,7 +15,7 @@ import {
   launchCommand,
   LaunchType,
 } from "@raycast/api";
-import { useLocalStorage } from "@raycast/utils";
+import { useCachedState } from "@raycast/utils";
 import { useState, useMemo } from "react";
 import {
   AppLanguage,
@@ -253,7 +253,7 @@ export default function Command() {
     prefs.defaultTodayView === "list" || prefs.defaultTodayView === "cards" ? prefs.defaultTodayView : "remember";
 
   const copy = getUiStrings();
-  const { value: storedView, setValue: setStoredView } = useLocalStorage<TodayViewMode>(
+  const [storedView, setStoredView] = useCachedState<TodayViewMode>(
     TODAY_VIEW_STORAGE_KEY,
     defaultViewPref === "cards" ? "cards" : "list",
   );
@@ -273,7 +273,7 @@ export default function Command() {
 
   const changeView = (next: TodayViewMode) => {
     if (defaultViewPref === "remember") {
-      void setStoredView(next);
+      setStoredView(next);
     } else {
       setOverrideView(next);
     }
@@ -305,6 +305,35 @@ export default function Command() {
   const isOff = todayHolidays.some((h) => h.isHoliday) || isWeekendJsDay(now.getUTCDay(), weekendDays);
   const holidayLine = todayHolidays.map((h) => h.title).join(" · ");
   const palette = getSeasonalPalette(primaryCalendar, entries[0].monthNumber, now);
+
+  const todayCardsUri = useMemo(
+    () =>
+      view === "cards"
+        ? buildTodayCardsSvg(
+            entries,
+            resolvedTheme,
+            language,
+            palette.cardBg,
+            palette.cardBorder,
+            palette.accentHex,
+            holidayLine,
+            isOff,
+            fontFamily,
+          )
+        : "",
+    [
+      view,
+      entries,
+      resolvedTheme,
+      language,
+      palette.cardBg,
+      palette.cardBorder,
+      palette.accentHex,
+      holidayLine,
+      isOff,
+      fontFamily,
+    ],
+  );
 
   const combinedCopy = entries.map((e) => e.numericFormatted).join(" | ");
   const combinedFull = entries.map((e) => e.fullFormatted).join("\n");
@@ -369,20 +398,9 @@ export default function Command() {
   );
 
   if (view === "cards") {
-    const uri = buildTodayCardsSvg(
-      entries,
-      resolvedTheme,
-      language,
-      palette.cardBg,
-      palette.cardBorder,
-      palette.accentHex,
-      holidayLine,
-      isOff,
-      fontFamily,
-    );
     return (
       <Detail
-        markdown={`![Today](${uri})`}
+        markdown={`![Today](${todayCardsUri})`}
         actions={
           <ActionPanel>
             <ActionPanel.Section title={copy.copy}>

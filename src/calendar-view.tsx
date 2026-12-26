@@ -14,7 +14,7 @@ import {
   openExtensionPreferences,
   Keyboard,
 } from "@raycast/api";
-import { useLocalStorage } from "@raycast/utils";
+import { useCachedState } from "@raycast/utils";
 import { useState, useMemo, type ReactNode } from "react";
 import {
   AppLanguage,
@@ -511,7 +511,7 @@ export default function CalendarViewCommand() {
   const initialYm = resolvePrimaryYearMonth(primaryCalendar, new Date(), hijriOffset);
   const [currentYear, setCurrentYear] = useState<number>(initialYm.year);
   const [currentMonth, setCurrentMonth] = useState<number>(initialYm.month);
-  const { value: storedViewMode, setValue: setStoredViewMode } = useLocalStorage<CalendarViewMode>(
+  const [storedViewMode, setStoredViewMode] = useCachedState<CalendarViewMode>(
     CALENDAR_VIEW_STORAGE_KEY,
     defaultViewPref !== "remember" ? defaultViewPref : "table",
   );
@@ -538,17 +538,16 @@ export default function CalendarViewCommand() {
     return [...new Set([...rollingHolidayYears(), ...holidayYearsForWindow(start, end)])].sort();
   }, [primaryCalendar, currentYear, currentMonth, hijriOffset, viewMode]);
   const { holidays: syncedHolidays } = useHolidaySync(holidayCountry, enableOnlineSync, requestedYears);
-  const extraHolidays = useMemo(
-    () => ({
-      ...syncedHolidays,
-      ...(manualHolidays?.country === holidayCountry ? manualHolidays.holidays : {}),
-    }),
-    [syncedHolidays, manualHolidays, holidayCountry],
-  );
+  const extraHolidays = useMemo(() => {
+    if (manualHolidays?.country === holidayCountry && Object.keys(manualHolidays.holidays).length > 0) {
+      return { ...syncedHolidays, ...manualHolidays.holidays };
+    }
+    return syncedHolidays;
+  }, [syncedHolidays, manualHolidays, holidayCountry]);
 
   const changeViewMode = (next: CalendarViewMode) => {
     if (defaultViewPref === "remember") {
-      void setStoredViewMode(next);
+      setStoredViewMode(next);
     } else {
       setOverrideViewMode(next);
     }
@@ -614,6 +613,46 @@ export default function CalendarViewCommand() {
     holidayCountry,
     extraHolidays,
   ]);
+
+  const tableCardUri = useMemo(
+    () =>
+      viewMode === "table" ? buildMultiCalendarCardSvg(monthData, resolvedTheme, weekendDays, false, fontFamily) : "",
+    [viewMode, monthData, resolvedTheme, weekendDays, fontFamily],
+  );
+
+  const seasonCardsMd = useMemo(
+    () =>
+      viewMode === "season"
+        ? quarterMonths
+            .map(
+              (m) =>
+                `![${m.monthName}](${buildMultiCalendarCardSvg(m, resolvedTheme, weekendDays, true, fontFamily, m.month === currentMonth)})`,
+            )
+            .join("\n\n")
+        : "",
+    [viewMode, quarterMonths, resolvedTheme, weekendDays, fontFamily, currentMonth],
+  );
+
+  const gridViewData = useMemo(() => {
+    if (viewMode !== "grid") return null;
+    const orderedCells = arrangeWeeksForDisplay(monthData.gridCells, monthData.isRtl);
+    const orderedHeaders = monthData.isRtl ? [...monthData.weekdayHeaders].reverse() : monthData.weekdayHeaders;
+    const items = orderedCells.map((cell, idx) => ({
+      cell,
+      id: cell.fullDate.toISOString().slice(0, 10),
+      tileUri: buildDayTileSvg(
+        cell,
+        resolvedTheme,
+        monthData.seasonPalette.accentHex,
+        monthData.seasonPalette.todayBg,
+        monthData.seasonPalette.todayText,
+        fontFamily,
+        idx < 7 ? orderedHeaders[idx].label : undefined,
+      ),
+      summary: [cell.persianFormatted, cell.islamicFormatted, cell.gregorianFormatted].join("\n"),
+    }));
+    return { orderedCells, items };
+  }, [viewMode, monthData, resolvedTheme, fontFamily]);
 
   const handlePrevMonth = () => {
     if (currentMonth === 1) {
@@ -900,10 +939,9 @@ export default function CalendarViewCommand() {
   };
 
   if (viewMode === "table") {
-    const uri = buildMultiCalendarCardSvg(monthData, resolvedTheme, weekendDays, false, fontFamily);
     return (
       <Detail
-        markdown={`![${monthData.monthName} ${monthData.yearFormatted}](${uri})`}
+        markdown={`![${monthData.monthName} ${monthData.yearFormatted}](${tableCardUri})`}
         actions={sharedActions}
         metadata={showSidebar ? renderOccasionsMetadata([monthData]) : undefined}
       />
@@ -911,24 +949,17 @@ export default function CalendarViewCommand() {
   }
 
   if (viewMode === "season") {
-    const cardsMd = quarterMonths
-      .map(
-        (m) =>
-          `![${m.monthName}](${buildMultiCalendarCardSvg(m, resolvedTheme, weekendDays, true, fontFamily, m.month === currentMonth)})`,
-      )
-      .join("\n\n");
     return (
       <Detail
-        markdown={cardsMd}
+        markdown={seasonCardsMd}
         actions={sharedActions}
         metadata={showSidebar ? renderOccasionsMetadata(quarterMonths) : undefined}
       />
     );
   }
 
-  if (viewMode === "grid") {
-    const orderedCells = arrangeWeeksForDisplay(monthData.gridCells, monthData.isRtl);
-    const orderedHeaders = monthData.isRtl ? [...monthData.weekdayHeaders].reverse() : monthData.weekdayHeaders;
+  if (viewMode === "grid" && gridViewData) {
+    const { orderedCells, items } = gridViewData;
     const dateId = (cell: MultiCalendarCell) => cell.fullDate.toISOString().slice(0, 10);
     const selectedCell =
       orderedCells.find((cell) => dateId(cell) === selectedGridDate) ??
@@ -955,21 +986,11 @@ export default function CalendarViewCommand() {
               : `${monthData.monthName} ${monthData.yearFormatted}`
           }
         >
-          {orderedCells.map((cell, idx) => {
-            const tileUri = buildDayTileSvg(
-              cell,
-              resolvedTheme,
-              monthData.seasonPalette.accentHex,
-              monthData.seasonPalette.todayBg,
-              monthData.seasonPalette.todayText,
-              fontFamily,
-              idx < 7 ? orderedHeaders[idx].label : undefined,
-            );
-            const summary = [cell.persianFormatted, cell.islamicFormatted, cell.gregorianFormatted].join("\n");
+          {items.map(({ cell, id, tileUri, summary }) => {
             return (
               <Grid.Item
-                key={dateId(cell)}
-                id={dateId(cell)}
+                key={id}
+                id={id}
                 content={{
                   value: { source: tileUri },
                   tooltip: cell.holidaySummary || cell.weekdayLabel,
