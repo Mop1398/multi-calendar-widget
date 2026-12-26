@@ -167,8 +167,8 @@
       "name": "language",
       "type": "dropdown",
       "required": false,
-      "title": "Language",
-      "description": "Select interface language, month names, weekday headers, and directional layout.",
+      "title": "Calendar Script & Labels",
+      "description": "Choose English, Persian, or Arabic for calendar month names, weekday headers, and date layout (menus stay in English).",
       "default": "en",
       "data": [
         { "title": "English (Default)", "value": "en" },

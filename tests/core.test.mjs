@@ -365,9 +365,10 @@ test("sanitizeWidgetClickAction defaults to calendar and validates options", () 
   assert.equal(core.sanitizeWidgetClickAction("bad"), "calendar");
 });
 
-test("getUiStrings includes localized occasions panel and copy feedback labels", () => {
-  for (const lang of ["fa", "ar", "en"]) {
-    const s = core.getUiStrings(lang);
-    assert.ok(s.showInfoPanel && s.hideInfoPanel && s.copied);
-  }
+test("getUiStrings returns US English UI strings regardless of calendar language", () => {
+  const s = core.getUiStrings();
+  assert.equal(s.openCalendar, "Open Monthly Calendar");
+  assert.equal(s.showInfoPanel, "Show Occasions Panel");
+  assert.equal(s.hideInfoPanel, "Hide Occasions Panel");
+  assert.equal(s.copied, "Copied!");
 });
