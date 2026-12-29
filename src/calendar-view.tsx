@@ -54,6 +54,7 @@ import {
   toSvgDataUri,
 } from "./utils/date";
 import {
+  getHolidayProviderLabel,
   holidayYearsForWindow,
   resolveHolidayProvider,
   rollingHolidayYears,
@@ -714,13 +715,14 @@ export default function CalendarViewCommand() {
           },
         });
       } else {
+        const providerLabel = getHolidayProviderLabel(holidayProvider);
         await showToast({
           style: Toast.Style.Success,
           title: copy.syncSuccess,
           message:
             requestedYears.length > 0
-              ? `${holidayCountry} • ${requestedYears[0]}–${requestedYears[requestedYears.length - 1]}`
-              : holidayCountry,
+              ? `${holidayCountry} • ${providerLabel} • ${requestedYears[0]}–${requestedYears[requestedYears.length - 1]}`
+              : `${holidayCountry} • ${providerLabel}`,
         });
       }
     } catch (err) {
@@ -836,7 +838,11 @@ export default function CalendarViewCommand() {
       </ActionPanel.Section>
       <ActionPanel.Section title={copy.settings}>
         {holidayProvider && (
-          <Action title={copy.syncOnlineHolidays} icon={Icon.Cloud} onAction={handleManualOnlineSync} />
+          <Action
+            title={`${copy.syncOnlineHolidays} (${getHolidayProviderLabel(holidayProvider)})`}
+            icon={Icon.Cloud}
+            onAction={handleManualOnlineSync}
+          />
         )}
         <Action title={copy.extensionPrefs} icon={Icon.Gear} onAction={openExtensionPreferences} />
       </ActionPanel.Section>
