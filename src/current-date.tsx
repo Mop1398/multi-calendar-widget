@@ -269,6 +269,8 @@ export default function Command() {
     holidayCountry,
     Boolean(prefs.enableOnlineHolidaySync),
     holidayYearsForWindow(now),
+    false,
+    prefs.holidayProvider,
   );
 
   const changeView = (next: TodayViewMode) => {

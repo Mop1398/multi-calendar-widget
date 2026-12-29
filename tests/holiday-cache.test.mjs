@@ -109,3 +109,86 @@ test("refreshes old US cache entries immediately and preserves them when the net
   assert.deepEqual((await syncHolidayYears("GB", [2026])).failedYears, []);
   assert.equal(calls, 3);
 });
+
+test("every advertised online country resolves to a provider and existing offline countries stay offline", () => {
+  const { resolveHolidayProvider } = setup(() => assert.fail("Unexpected request"));
+  const preferences = require("../package.json").preferences;
+  const countryOptions = preferences.find(({ name }) => name === "holidayCountry").data;
+  const onlineOptions = countryOptions.filter(({ title }) => title.endsWith(", Online)"));
+  assert.equal(onlineOptions.length, 40);
+  for (const { value } of onlineOptions) {
+    assert.ok(resolveHolidayProvider(value, "auto"), value);
+    assert.equal(resolveHolidayProvider(value, "openworkdays"), "openworkdays", value);
+  }
+  for (const code of ["IR", "SA", "JO", "AE", "QA", "KW", "NONE"]) {
+    assert.equal(resolveHolidayProvider(code, "auto"), undefined, code);
+    assert.equal(resolveHolidayProvider(code, "openworkdays"), undefined, code);
+  }
+  assert.equal(resolveHolidayProvider("DE", "auto"), "nager");
+  assert.equal(resolveHolidayProvider("IN", "auto"), "openworkdays");
+  assert.equal(resolveHolidayProvider("IN", "nager"), undefined);
+});
+
+test("source choice uses only the chosen service and keeps caches separate when switching", async () => {
+  const calls = [];
+  const { syncHolidayYears, values } = setup(async (url) => {
+    calls.push(url);
+    if (url.includes("openworkdays")) {
+      return Response.json({
+        code: "US",
+        year: 2026,
+        scope: "national",
+        holidays: [{ date: "2026-07-03", name: "Independence Day", observed: true }],
+      });
+    }
+    return Response.json([nationalHoliday("2026-07-04", "Independence Day")]);
+  });
+  const nager = await syncHolidayYears("US", [2026], false, "auto");
+  assert.ok(nager.holidays["2026-07-04"]);
+  const open = await syncHolidayYears("US", [2026], false, "openworkdays");
+  assert.deepEqual(Object.keys(open.holidays), ["2026-07-03"]);
+  assert.deepEqual(calls, [
+    "https://nagerholidays.com/api/v4/Holidays/US/2026",
+    "https://openworkdays.com/api/v1/us/2026.json",
+  ]);
+  assert.equal(values.size, 2);
+  assert.deepEqual((await syncHolidayYears("US", [2026], false, "nager")).holidays, nager.holidays);
+  assert.equal(calls.length, 2);
+});
+
+test("automatic downloads OpenWorkdays-only countries and labels estimated holidays", async () => {
+  const { syncHolidayYears } = setup(async (url) => {
+    assert.equal(url, "https://openworkdays.com/api/v1/in/2026.json");
+    return Response.json({
+      code: "IN",
+      year: 2026,
+      scope: "national",
+      holidays: [
+        { date: "2026-03-20", name: "Eid", estimated: true },
+        { date: "2026-02-31", name: "Invalid" },
+        { date: "2025-03-20", name: "Wrong year" },
+      ],
+    });
+  });
+  const result = await syncHolidayYears("IN", [2026]);
+  assert.deepEqual(result.failedYears, []);
+  assert.deepEqual(Object.keys(result.holidays), ["2026-03-20"]);
+  assert.equal(result.holidays["2026-03-20"][0].title, "Eid (Estimated)");
+});
+
+test("an unavailable source falls back to its own cache and never requests offline countries", async () => {
+  const calls = [];
+  const { syncHolidayYears, values } = setup(async (url) => {
+    calls.push(url);
+    return new Response(null, { status: 404 });
+  });
+  const cached = { "2026-12-28": [{ title: "Boxing Day", isHoliday: true, country: "GB", calendar: "gregorian" }] };
+  values.set("holiday-cache-openworkdays-GB-2026", JSON.stringify({ updatedAt: 0, holidays: cached }));
+  assert.deepEqual(await syncHolidayYears("GB", [2026], false, "openworkdays"), {
+    holidays: cached,
+    failedYears: [2026],
+  });
+  assert.deepEqual(await syncHolidayYears("IR", [2026], true, "openworkdays"), { holidays: {}, failedYears: [] });
+  assert.deepEqual(await syncHolidayYears("IN", [2026], true, "nager"), { holidays: {}, failedYears: [] });
+  assert.deepEqual(calls, ["https://openworkdays.com/api/v1/gb/2026.json"]);
+});
