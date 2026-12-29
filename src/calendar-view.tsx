@@ -1008,6 +1008,7 @@ export default function CalendarViewCommand() {
         fit={Grid.Fit.Fill}
         inset={Grid.Inset.Zero}
         filtering={false}
+        searchBarPlaceholder="Browse days with arrow keys or switch view..."
         selectedItemId={selectedId}
         onSelectionChange={setSelectedGridDate}
         searchBarAccessory={renderViewDropdown("grid")}
