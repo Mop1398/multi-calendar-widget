@@ -32,6 +32,8 @@ You can customize the click action (open calendar, open today, or copy), card wi
 
 ## Holidays & Privacy
 
-Calendar conversions and bundled Iranian public holidays (`1403–1406`) work offline; other supported countries use built-in recurring rules. Dates outside published annual lists may be estimates, particularly for lunar observances.
+Calendar conversions and bundled Iranian public holidays (`1403–1406`) work offline. Some other calendars include built-in recurring rules. Countries marked **Online** in Holiday Calendar Country need a download for public holiday data. Dates outside published annual lists may be estimates, particularly for lunar observances.
 
-Optional online holiday sync via [Nager.Date](https://date.nager.at/) supports `EG`, `IQ`, `US`, and `GB`. It is disabled by default, requires no API key, and caches results locally. See the [Nager.Date terms of service](https://nagerholidays.com/legal/termsofservice).
+In extension preferences, select **Holiday Calendar Country** and **Holiday Data Source**, then enable **Online Holiday Sync** for automatic downloads. **Automatic** uses Nager where available and OpenWorkdays for online countries outside its coverage. You can also choose a source directly. **Sync Holidays Online** in View Calendar downloads on demand when the selected country and source support it. Automatic downloads are off by default. Requests send the selected country and year to the source, require no API key, and use separate local caches for each source.
+
+OpenWorkdays covers England and Wales for the United Kingdom option. Its current published dataset spans 2024–2030. The extension displays dates marked as estimated by OpenWorkdays with an **Estimated** label. Data is adapted from [OpenWorkdays](https://openworkdays.com/api/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Nager.Holidays terms of service](https://nagerholidays.com/legal/termsofservice)
