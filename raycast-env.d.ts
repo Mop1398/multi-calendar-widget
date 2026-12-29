@@ -28,10 +28,12 @@ type ExtensionPreferences = {
   "weekendDays": "fri" | "thu-fri" | "fri-sat" | "sat-sun" | "sun" | "none",
   /** Hijri Moon Sighting Offset - Adjust Lunar Hijri dates by +/- days based on regional moon sighting. */
   "hijriOffset": "-2" | "-1" | "0" | "1" | "2",
-  /** Holiday Calendar Country - Built-in offline holidays in native language for Iran, Arab states, US, and UK. */
-  "holidayCountry": "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "NONE",
-  /** Online Holiday Sync - Cache public holidays for supported countries from two years before through four years after the current year, with offline fallback. */
+  /** Holiday Calendar Country - Choose the country whose public holidays to show. Online calendars require a holiday download. */
+  "holidayCountry": "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "AR" | "AU" | "AT" | "BE" | "BR" | "CA" | "CL" | "CN" | "CO" | "CZ" | "DK" | "FI" | "FR" | "DE" | "GR" | "HK" | "IN" | "ID" | "IE" | "IL" | "IT" | "JP" | "MX" | "NL" | "NZ" | "NO" | "PK" | "PH" | "PL" | "PT" | "SG" | "ZA" | "KR" | "ES" | "SE" | "CH" | "TW" | "TH" | "TR" | "VN" | "NONE",
+  /** Online Holiday Sync - Download and cache holidays for supported country and source combinations. You can also sync manually from View Calendar. */
   "enableOnlineHolidaySync": boolean,
+  /** Holiday Data Source - Automatic uses Nager where available. OpenWorkdays also supports India, Israel, Pakistan, Taiwan, and Thailand. Its UK data covers England and Wales. Neither service needs an account or API key. */
+  "holidayProvider": "auto" | "nager" | "openworkdays",
   /** Default Calendar View - Remember your last active view in LocalStorage or force a fixed starting view. */
   "defaultCalendarView": "remember" | "table" | "season" | "grid" | "split" | "list",
   /** Default Today Command View - Remember your last view in Show Today's Date or force List / Cards. */
