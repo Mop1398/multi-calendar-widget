@@ -28,12 +28,12 @@ type ExtensionPreferences = {
   "weekendDays": "fri" | "thu-fri" | "fri-sat" | "sat-sun" | "sun" | "none",
   /** Hijri Moon Sighting Offset - Adjust Lunar Hijri dates by +/- days based on regional moon sighting. */
   "hijriOffset": "-2" | "-1" | "0" | "1" | "2",
-  /** Holiday Calendar Country - Choose the country whose public holidays to show. Online calendars require a holiday download. */
+  /** Holiday Calendar Country - Choose the country whose public holidays to show. Offline countries include built-in data and also support OpenWorkdays; online-only countries require a holiday download. */
   "holidayCountry": "IR" | "SA" | "EG" | "IQ" | "JO" | "AE" | "QA" | "KW" | "US" | "GB" | "AR" | "AU" | "AT" | "BE" | "BR" | "CA" | "CL" | "CN" | "CO" | "CZ" | "DK" | "FI" | "FR" | "DE" | "GR" | "HK" | "IN" | "ID" | "IE" | "IL" | "IT" | "JP" | "MX" | "NL" | "NZ" | "NO" | "PK" | "PH" | "PL" | "PT" | "SG" | "ZA" | "KR" | "ES" | "SE" | "CH" | "TW" | "TH" | "TR" | "VN" | "NONE",
   /** Online Holiday Sync - Download and cache holidays for supported country and source combinations. You can also sync manually from View Calendar. */
   "enableOnlineHolidaySync": boolean,
-  /** Holiday Data Source - Automatic uses Nager where available. OpenWorkdays also supports India, Israel, Pakistan, Taiwan, and Thailand. Its UK data covers England and Wales. Neither service needs an account or API key. */
-  "holidayProvider": "auto" | "nager" | "openworkdays",
+  /** Holiday Data Source - Automatic picks Nager where available and OpenWorkdays for all other countries. Choose Offline Built-in Data Only to disable network sync. OpenWorkdays covers all 50 countries (2024–2030; UK covers England and Wales). Nager falls back to OpenWorkdays where Nager has no data. Neither online service needs a key or account. */
+  "holidayProvider": "auto" | "offline" | "openworkdays" | "nager",
   /** Default Calendar View - Remember your last active view in LocalStorage or force a fixed starting view. */
   "defaultCalendarView": "remember" | "table" | "season" | "grid" | "split" | "list",
   /** Default Today Command View - Remember your last view in Show Today's Date or force List / Cards. */
