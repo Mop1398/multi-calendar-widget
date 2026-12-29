@@ -110,23 +110,31 @@ test("refreshes old US cache entries immediately and preserves them when the net
   assert.equal(calls, 3);
 });
 
-test("every advertised online country resolves to a provider and existing offline countries stay offline", () => {
-  const { resolveHolidayProvider } = setup(() => assert.fail("Unexpected request"));
+test("every country resolves cleanly with zero dead ends and Offline disables all network sync", async () => {
+  const { resolveHolidayProvider, syncHolidayYears } = setup(() => assert.fail("Unexpected request"));
   const preferences = require("../package.json").preferences;
   const countryOptions = preferences.find(({ name }) => name === "holidayCountry").data;
-  const onlineOptions = countryOptions.filter(({ title }) => title.endsWith(", Online)"));
-  assert.equal(onlineOptions.length, 40);
-  for (const { value } of onlineOptions) {
-    assert.ok(resolveHolidayProvider(value, "auto"), value);
-    assert.equal(resolveHolidayProvider(value, "openworkdays"), "openworkdays", value);
+  const allCountries = countryOptions.filter(({ value }) => value !== "NONE");
+  assert.equal(allCountries.length, 50);
+
+  const openworkdaysOnly = new Set(["IR", "SA", "JO", "AE", "QA", "KW", "IL", "IN", "PK", "TH", "TW"]);
+  for (const { value } of allCountries) {
+    const expectedAuto = openworkdaysOnly.has(value) ? "openworkdays" : "nager";
+    assert.equal(resolveHolidayProvider(value, "auto"), expectedAuto, `${value} auto`);
+    assert.equal(resolveHolidayProvider(value, "openworkdays"), "openworkdays", `${value} openworkdays`);
+    assert.equal(resolveHolidayProvider(value, "nager"), expectedAuto, `${value} nager fallback`);
+    assert.equal(resolveHolidayProvider(value, "offline"), undefined, `${value} offline`);
+    assert.deepEqual(await syncHolidayYears(value, [2026], true, "offline"), { holidays: {}, failedYears: [] });
   }
-  for (const code of ["IR", "SA", "JO", "AE", "QA", "KW", "NONE"]) {
-    assert.equal(resolveHolidayProvider(code, "auto"), undefined, code);
-    assert.equal(resolveHolidayProvider(code, "openworkdays"), undefined, code);
+
+  for (const pref of ["auto", "offline", "openworkdays", "nager"]) {
+    assert.equal(resolveHolidayProvider("NONE", pref), undefined, `NONE ${pref}`);
   }
   assert.equal(resolveHolidayProvider("DE", "auto"), "nager");
   assert.equal(resolveHolidayProvider("IN", "auto"), "openworkdays");
-  assert.equal(resolveHolidayProvider("IN", "nager"), undefined);
+  assert.equal(resolveHolidayProvider("IN", "nager"), "openworkdays");
+  assert.equal(resolveHolidayProvider("IR", "auto"), "openworkdays");
+  assert.equal(resolveHolidayProvider("IR", "nager"), "openworkdays");
 });
 
 test("source choice uses only the chosen service and keeps caches separate when switching", async () => {
@@ -176,7 +184,31 @@ test("automatic downloads OpenWorkdays-only countries and labels estimated holid
   assert.equal(result.holidays["2026-03-20"][0].title, "Eid (Estimated)");
 });
 
-test("an unavailable source falls back to its own cache and never requests offline countries", async () => {
+test("IR and SA sync from OpenWorkdays when online and stay silent when offline", async () => {
+  const calls = [];
+  const { syncHolidayYears } = setup(async (url) => {
+    calls.push(url);
+    const code = url.includes("/ir/") ? "IR" : "SA";
+    return Response.json({
+      code,
+      year: 2026,
+      scope: "national",
+      holidays: [{ date: code === "IR" ? "2026-02-11" : "2026-09-23", name: "National Day" }],
+    });
+  });
+  const ir = await syncHolidayYears("IR", [2026], false, "auto");
+  assert.equal(ir.holidays["2026-02-11"]?.[0].title, "National Day");
+  const sa = await syncHolidayYears("SA", [2026], false, "openworkdays");
+  assert.equal(sa.holidays["2026-09-23"]?.[0].title, "National Day");
+  assert.deepEqual(await syncHolidayYears("IR", [2026], true, "offline"), { holidays: {}, failedYears: [] });
+  assert.deepEqual(await syncHolidayYears("SA", [2026], true, "offline"), { holidays: {}, failedYears: [] });
+  assert.deepEqual(calls, [
+    "https://openworkdays.com/api/v1/ir/2026.json",
+    "https://openworkdays.com/api/v1/sa/2026.json",
+  ]);
+});
+
+test("an unavailable source falls back to its own cache and never requests NONE", async () => {
   const calls = [];
   const { syncHolidayYears, values } = setup(async (url) => {
     calls.push(url);
@@ -188,7 +220,7 @@ test("an unavailable source falls back to its own cache and never requests offli
     holidays: cached,
     failedYears: [2026],
   });
-  assert.deepEqual(await syncHolidayYears("IR", [2026], true, "openworkdays"), { holidays: {}, failedYears: [] });
-  assert.deepEqual(await syncHolidayYears("IN", [2026], true, "nager"), { holidays: {}, failedYears: [] });
+  assert.deepEqual(await syncHolidayYears("NONE", [2026], true, "openworkdays"), { holidays: {}, failedYears: [] });
+  assert.deepEqual(await syncHolidayYears("IR", [2026], true, "offline"), { holidays: {}, failedYears: [] });
   assert.deepEqual(calls, ["https://openworkdays.com/api/v1/gb/2026.json"]);
 });

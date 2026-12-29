@@ -372,3 +372,24 @@ test("getUiStrings returns US English UI strings regardless of calendar language
   assert.equal(s.hideInfoPanel, "Hide Occasions Panel");
   assert.equal(s.copied, "Copied!");
 });
+
+test("synced online holiday years suppress built-in public holiday duplicates while preserving cultural observances", () => {
+  const irSynced2026 = {
+    "2026-02-11": [{ title: "Islamic Revolution Day", isHoliday: true, country: "IR", calendar: "gregorian" }],
+  };
+  const revDay = core.getHolidaysForMultiDate(new Date("2026-02-11T12:00:00Z"), "IR", 0, irSynced2026);
+  assert.deepEqual(
+    revDay.map((e) => e.title),
+    ["Islamic Revolution Day"],
+  );
+  const yalda2026 = core.getHolidaysForMultiDate(new Date("2026-12-21T12:00:00Z"), "IR", 0, irSynced2026);
+  assert.ok(yalda2026.some((e) => !e.isHoliday && e.title.includes("یلدا")));
+  const unsyncedNowruz2025 = core.getHolidaysForMultiDate(new Date("2025-03-21T12:00:00Z"), "IR", 0, irSynced2026);
+  assert.ok(unsyncedNowruz2025.some((e) => e.isHoliday && e.title.includes("نوروز")));
+
+  const gbSynced2026 = {
+    "2026-12-28": [{ title: "Boxing Day", isHoliday: true, country: "GB", calendar: "gregorian" }],
+  };
+  assert.deepEqual(core.getHolidaysForMultiDate(new Date("2026-12-26T12:00:00Z"), "GB", 0, gbSynced2026), []);
+  assert.equal(core.getHolidaysForMultiDate(new Date("2026-12-28T12:00:00Z"), "GB", 0, gbSynced2026).length, 1);
+});

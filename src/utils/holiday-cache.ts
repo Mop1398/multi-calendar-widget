@@ -29,14 +29,18 @@ const ADDITIONAL_COUNTRY_SET = new Set<CountryCode>(ADDITIONAL_HOLIDAY_COUNTRIES
 const OPENWORKDAYS_ONLY = new Set<CountryCode>(["IL", "IN", "PK", "TH", "TW"]);
 
 export function resolveHolidayProvider(country: CountryCode, preference: unknown): HolidayProvider | undefined {
-  const builtInOnline = SUPPORTED_COUNTRIES.some((entry) => entry.code === country && entry.supportsNager);
+  if (country === "NONE" || preference === "offline") return undefined;
+  const builtInEntry = SUPPORTED_COUNTRIES.find((entry) => entry.code === country);
   const isAdditional = ADDITIONAL_COUNTRY_SET.has(country);
-  const hasNager = builtInOnline || (isAdditional && !OPENWORKDAYS_ONLY.has(country));
-  const hasOpenWorkdays = builtInOnline || isAdditional;
-  if (preference === "nager") return hasNager ? "nager" : undefined;
-  if (preference === "openworkdays") return hasOpenWorkdays ? "openworkdays" : undefined;
-  if (hasNager) return "nager";
-  return hasOpenWorkdays ? "openworkdays" : undefined;
+  if (!builtInEntry && !isAdditional) return undefined;
+  const hasNager = Boolean(builtInEntry?.supportsNager) || (isAdditional && !OPENWORKDAYS_ONLY.has(country));
+  if (preference === "openworkdays") return "openworkdays";
+  if (preference === "nager") return hasNager ? "nager" : "openworkdays";
+  return hasNager ? "nager" : "openworkdays";
+}
+
+export function getHolidayProviderLabel(provider: HolidayProvider): string {
+  return provider === "nager" ? "Nager.Holidays" : "OpenWorkdays";
 }
 
 function yearCacheKey(country: CountryCode, year: number, provider: HolidayProvider): string {
