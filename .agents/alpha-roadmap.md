@@ -31,6 +31,16 @@ Single source of truth for **Mandatory v1 Store Release** items and **Post-Relea
 - [ ] **Configurable Copy Date Divider (`copyDateSeparator`):** Allow users to choose their default numeric separator (`/`، `-`، `.`، or custom character) in extension preferences for primary copy actions and widget click-to-copy, alongside unit tests in `tests/core.test.mjs`.
 - [ ] **Expandable Occasions Chip & Panel:** Revisit the chevron chip below Monthly / 3-Month cards (see `.agents/furtherSuggestions.md` for the SVG `direction="rtl"` + `text-anchor="start"` note).
 - [ ] **Date Converter Revival:** Re-introduce `date-converter.tsx` (available in git commit `272f08f`) with three-way Jalali/Hijri/Gregorian input and quick-parse UX.
+- [ ] **Holiday countries and sync sources**
+  - Default new installs to **System Region**. Keep explicit country choices and make the country list searchable. If the region is unavailable or unsupported, ask the user to select a country. Keep the choice independent of display language and calendar slots.
+  - Start with **Auto** (bundled official records where available, then Nager.Holidays v4 for supported countries and verified OpenWorkdays coverage for gaps) and **Offline**. Add explicit Nager and OpenWorkdays overrides once the automatic behavior is validated. Both public sources can be used without end-user accounts.
+  - Fetch only the selected country and Gregorian years covered by the view, then cache by source, country, and year. Preserve the last successful data on network failure, deduplicate holidays, and distinguish estimated lunar dates from official announcements.
+  - Add manual `.ics` import as a separate step. Start with all-day events, a preview, and a removable import. Agree on country assignment and deduplication before adding recurring or timed events. Imported holidays should also work offline and for countries without an online provider.
+  - Apply holiday overlays by absolute date across the calendar views and widgets, including when a holiday's originating calendar is hidden or unavailable as a display option.
+  - Provider references. [Nager.Holidays v4](https://nagerholidays.com/api) · [OpenWorkdays API](https://openworkdays.com/api/) · [OpenWorkdays methodology](https://openworkdays.com/methodology/)
+- [ ] **Hebrew, Chinese, and Indian calendar systems**
+  - Make each available in any of the existing three calendar slots, including as the primary calendar. Apply the selection to commands, widget faces, and date-copy actions.
+  - Specify the Indian calendar variant explicitly before implementation. Validate platform locale support, leap months in the Hebrew and Chinese calendars, month and year navigation, and date conversions across Windows and macOS before enabling the new options.
 - [ ] **Custom Holidays:** Store personal occasions, birthdays, and team holidays in `LocalStorage`.
 - [ ] **Menu-Bar & Countdown Command (`mode: "menu-bar"`):** Show today's date or countdowns (e.g., Nowruz / Ramadan) in the OS menu bar / tray.
 
