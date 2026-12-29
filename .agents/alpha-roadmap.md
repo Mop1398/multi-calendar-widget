@@ -40,7 +40,10 @@ Single source of truth for **Mandatory v1 Store Release** items and **Post-Relea
 
 Prioritize these updates based on adoption and user feedback.
 
-- [ ] **Configurable Copy Date Divider (`copyDateSeparator`):** Allow users to choose their default numeric separator (`/`، `-`، `.`، or custom character) in extension preferences for primary copy actions and widget click-to-copy, alongside unit tests in `tests/core.test.mjs`.
+- [ ] **Configurable Copy Format & Numerals (v1.1):**
+  - **`Default Copy Format`:** `Auto (Calendar Default)` *(default — inherits `YYYY/MM/DD` for Persian/Hijri and `YYYY-MM-DD` for Gregorian)* or explicit override (`YYYY/MM/DD`, `YYYY-MM-DD`, `YYYY.MM.DD`, `DD/MM/YYYY`, `MM/DD/YYYY`, `Full Text`), while keeping the `Copy Formats...` submenu intact.
+  - **`Copy Numerals`:** Single unified dropdown (`Match Display` default, `Match Each Calendar`, `Latin (0-9)`, `Persian (۰-۹)`, `Eastern Arabic (٠-٩)`) instead of 3 separate per-calendar dropdowns.
+  - Cover the new formatting and numeral combinations with unit tests in `tests/core.test.mjs`.
 - [ ] **Expandable Occasions Chip & Panel:** Revisit the chevron chip below Monthly / 3-Month cards (see `.agents/furtherSuggestions.md` for the SVG `direction="rtl"` + `text-anchor="start"` note).
 - [ ] **Date Converter Revival:** Re-introduce `date-converter.tsx` (available in git commit `272f08f`) with three-way Jalali/Hijri/Gregorian input and quick-parse UX.
 - [ ] **Holiday countries and sync sources**

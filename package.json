@@ -5,7 +5,10 @@
   "description": "View Persian (Jalali), Islamic (Hijri), and Gregorian dates and holidays in customizable widgets and calendars.",
   "icon": "command-icon.png",
   "author": "Mammad",
-  "platforms": ["macOS", "Windows"],
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
   "categories": [
     "Productivity",
     "System"
@@ -29,7 +32,16 @@
       "title": "Show Today's Date",
       "subtitle": "Persian, Hijri & Gregorian",
       "description": "Display today's active 1 to 3 calendars with holidays, seasonal themes, and instant copy actions.",
-      "keywords": ["Calendar Mix", "Multi-Calendar Widget", "Jalali", "Shamsi", "امروز", "تاریخ", "شمسی", "قمری"],
+      "keywords": [
+        "Calendar Mix",
+        "Multi-Calendar Widget",
+        "Jalali",
+        "Shamsi",
+        "امروز",
+        "تاریخ",
+        "شمسی",
+        "قمری"
+      ],
       "mode": "view"
     },
     {
@@ -37,7 +49,16 @@
       "title": "View Calendar",
       "subtitle": "Persian, Hijri & Gregorian",
       "description": "View compact Auto/Seasonal/Light/Dark monthly cards, 3-month quarters, 7-column grids, and live holiday split-pane lists.",
-      "keywords": ["Calendar Mix", "Multi-Calendar Widget", "Jalali", "Shamsi", "holidays", "تقویم", "شمسی", "قمری"],
+      "keywords": [
+        "Calendar Mix",
+        "Multi-Calendar Widget",
+        "Jalali",
+        "Shamsi",
+        "holidays",
+        "تقویم",
+        "شمسی",
+        "قمری"
+      ],
       "mode": "view"
     }
   ],
@@ -56,12 +77,30 @@
           "description": "Choose between Status, Big Hero Day, Stats Ring, 4-Day Tiles, Multi-Calendar, or 7-Day Week.",
           "default": "status",
           "data": [
-            { "title": "Status (Large Date)", "value": "status" },
-            { "title": "Big Hero Day (Large Day Number)", "value": "hero" },
-            { "title": "Stats Ring (Numeric + Weekday)", "value": "stats" },
-            { "title": "4-Day Tiles (Large Day Numbers)", "value": "tiles" },
-            { "title": "Multi-Calendar (Compact Dates)", "value": "rows" },
-            { "title": "7-Day Week", "value": "week" }
+            {
+              "title": "Status (Large Date)",
+              "value": "status"
+            },
+            {
+              "title": "Big Hero Day (Large Day Number)",
+              "value": "hero"
+            },
+            {
+              "title": "Stats Ring (Numeric + Weekday)",
+              "value": "stats"
+            },
+            {
+              "title": "4-Day Tiles (Large Day Numbers)",
+              "value": "tiles"
+            },
+            {
+              "title": "Multi-Calendar (Compact Dates)",
+              "value": "rows"
+            },
+            {
+              "title": "7-Day Week",
+              "value": "week"
+            }
           ]
         },
         {
@@ -72,9 +111,18 @@
           "description": "Choose what happens when you click the widget or a date item.",
           "default": "calendar",
           "data": [
-            { "title": "Open View Calendar (Default)", "value": "calendar" },
-            { "title": "Open Show Today's Date", "value": "today" },
-            { "title": "Copy Date / Line", "value": "copy" }
+            {
+              "title": "Open View Calendar (Default)",
+              "value": "calendar"
+            },
+            {
+              "title": "Open Show Today's Date",
+              "value": "today"
+            },
+            {
+              "title": "Copy Date / Line",
+              "value": "copy"
+            }
           ]
         },
         {
@@ -85,9 +133,18 @@
           "description": "Tune text budgets for compact, medium, or wide widget cards so RTL text uses available space without clipping.",
           "default": "medium",
           "data": [
-            { "title": "Compact (Quarter / Third)", "value": "compact" },
-            { "title": "Medium (Half)", "value": "medium" },
-            { "title": "Wide (Full)", "value": "wide" }
+            {
+              "title": "Compact (Quarter / Third)",
+              "value": "compact"
+            },
+            {
+              "title": "Medium (Half)",
+              "value": "medium"
+            },
+            {
+              "title": "Wide (Full)",
+              "value": "wide"
+            }
           ]
         },
         {
@@ -107,12 +164,30 @@
           "description": "Use one numeral style for all calendars or match each calendar's native digits.",
           "default": "inherit",
           "data": [
-            { "title": "Inherit Extension Setting", "value": "inherit" },
-            { "title": "Auto (Match Language)", "value": "auto" },
-            { "title": "Auto (Match Calendar)", "value": "calendar" },
-            { "title": "Latin (0-9)", "value": "latin" },
-            { "title": "Persian (۰-۹)", "value": "persian" },
-            { "title": "Eastern Arabic (٠-٩)", "value": "arabic" }
+            {
+              "title": "Inherit Extension Setting",
+              "value": "inherit"
+            },
+            {
+              "title": "Auto (Match Language)",
+              "value": "auto"
+            },
+            {
+              "title": "Auto (Match Calendar)",
+              "value": "calendar"
+            },
+            {
+              "title": "Latin (0-9)",
+              "value": "latin"
+            },
+            {
+              "title": "Persian (۰-۹)",
+              "value": "persian"
+            },
+            {
+              "title": "Eastern Arabic (٠-٩)",
+              "value": "arabic"
+            }
           ]
         },
         {
@@ -123,10 +198,22 @@
           "description": "Inherit the extension primary calendar or override it just for the widget.",
           "default": "inherit",
           "data": [
-            { "title": "Inherit Extension Setting", "value": "inherit" },
-            { "title": "Persian (Solar Hijri)", "value": "persian" },
-            { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
-            { "title": "Gregorian", "value": "gregorian" }
+            {
+              "title": "Inherit Extension Setting",
+              "value": "inherit"
+            },
+            {
+              "title": "Persian (Solar Hijri)",
+              "value": "persian"
+            },
+            {
+              "title": "Islamic (Lunar Hijri)",
+              "value": "islamic"
+            },
+            {
+              "title": "Gregorian",
+              "value": "gregorian"
+            }
           ]
         },
         {
@@ -137,11 +224,26 @@
           "description": "Inherit the extension secondary calendar, override it, or hide it in the widget.",
           "default": "inherit",
           "data": [
-            { "title": "Inherit Extension Setting", "value": "inherit" },
-            { "title": "Gregorian", "value": "gregorian" },
-            { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
-            { "title": "Persian (Solar Hijri)", "value": "persian" },
-            { "title": "None (Hidden in Widget)", "value": "none" }
+            {
+              "title": "Inherit Extension Setting",
+              "value": "inherit"
+            },
+            {
+              "title": "Gregorian",
+              "value": "gregorian"
+            },
+            {
+              "title": "Islamic (Lunar Hijri)",
+              "value": "islamic"
+            },
+            {
+              "title": "Persian (Solar Hijri)",
+              "value": "persian"
+            },
+            {
+              "title": "None (Hidden in Widget)",
+              "value": "none"
+            }
           ]
         },
         {
@@ -152,11 +254,26 @@
           "description": "Inherit the extension tertiary calendar, override it, or hide it in the widget.",
           "default": "inherit",
           "data": [
-            { "title": "Inherit Extension Setting", "value": "inherit" },
-            { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
-            { "title": "Gregorian", "value": "gregorian" },
-            { "title": "Persian (Solar Hijri)", "value": "persian" },
-            { "title": "None (Hidden in Widget)", "value": "none" }
+            {
+              "title": "Inherit Extension Setting",
+              "value": "inherit"
+            },
+            {
+              "title": "Islamic (Lunar Hijri)",
+              "value": "islamic"
+            },
+            {
+              "title": "Gregorian",
+              "value": "gregorian"
+            },
+            {
+              "title": "Persian (Solar Hijri)",
+              "value": "persian"
+            },
+            {
+              "title": "None (Hidden in Widget)",
+              "value": "none"
+            }
           ]
         }
       ]
@@ -171,9 +288,18 @@
       "description": "Choose English, Persian, or Arabic for calendar month names, weekday headers, and date layout (menus stay in English).",
       "default": "en",
       "data": [
-        { "title": "English (Default)", "value": "en" },
-        { "title": "Persian (فارسی)", "value": "fa" },
-        { "title": "Arabic (العربية)", "value": "ar" }
+        {
+          "title": "English (Default)",
+          "value": "en"
+        },
+        {
+          "title": "Persian (فارسی)",
+          "value": "fa"
+        },
+        {
+          "title": "Arabic (العربية)",
+          "value": "ar"
+        }
       ]
     },
     {
@@ -184,11 +310,26 @@
       "description": "Customize digits for the primary calendar, or pick Auto (Match Calendar) to give every calendar its native digits.",
       "default": "auto",
       "data": [
-        { "title": "Auto (Match Language)", "value": "auto" },
-        { "title": "Auto (Match Calendar)", "value": "calendar" },
-        { "title": "Latin (0-9)", "value": "latin" },
-        { "title": "Persian (۰-۹)", "value": "persian" },
-        { "title": "Eastern Arabic (٠-٩)", "value": "arabic" }
+        {
+          "title": "Auto (Match Language)",
+          "value": "auto"
+        },
+        {
+          "title": "Auto (Match Calendar)",
+          "value": "calendar"
+        },
+        {
+          "title": "Latin (0-9)",
+          "value": "latin"
+        },
+        {
+          "title": "Persian (۰-۹)",
+          "value": "persian"
+        },
+        {
+          "title": "Eastern Arabic (٠-٩)",
+          "value": "arabic"
+        }
       ]
     },
     {
@@ -199,10 +340,22 @@
       "description": "Auto-match Raycast appearance, use Classic Seasonal Warm Cream palettes, or force Dark / Light.",
       "default": "auto",
       "data": [
-        { "title": "Auto (Match Raycast Dark/Light)", "value": "auto" },
-        { "title": "Classic Seasonal (Spring/Summer/Autumn/Winter)", "value": "classic" },
-        { "title": "Raycast Obsidian (Dark)", "value": "dark" },
-        { "title": "Raycast Crisp (Light)", "value": "light" }
+        {
+          "title": "Auto (Match Raycast Dark/Light)",
+          "value": "auto"
+        },
+        {
+          "title": "Classic Seasonal (Spring/Summer/Autumn/Winter)",
+          "value": "classic"
+        },
+        {
+          "title": "Raycast Obsidian (Dark)",
+          "value": "dark"
+        },
+        {
+          "title": "Raycast Crisp (Light)",
+          "value": "light"
+        }
       ]
     },
     {
@@ -213,16 +366,46 @@
       "description": "Choose the font family used for Persian/Arabic SVG calendar cards and day badges (falls back gracefully if not installed).",
       "default": "vazir",
       "data": [
-        { "title": "Vazirmatn / IRANSans (Default)", "value": "vazir" },
-        { "title": "System Default (Tahoma / Segoe UI / Geeza Pro)", "value": "system" },
-        { "title": "B Yekan (Modern Persian)", "value": "yekan" },
-        { "title": "B Nazanin (Classic Persian)", "value": "nazanin" },
-        { "title": "B Mitra / B Zar", "value": "mitra" },
-        { "title": "IranNastaliq", "value": "nastaliq" },
-        { "title": "Noto Sans Arabic", "value": "noto-arabic" },
-        { "title": "IBM Plex Sans Arabic", "value": "ibm-arabic" },
-        { "title": "Tajawal (Modern Arabic)", "value": "tajawal" },
-        { "title": "Cairo / Amiri (Arabic)", "value": "arabic" }
+        {
+          "title": "Vazirmatn / IRANSans (Default)",
+          "value": "vazir"
+        },
+        {
+          "title": "System Default (Tahoma / Segoe UI / Geeza Pro)",
+          "value": "system"
+        },
+        {
+          "title": "B Yekan (Modern Persian)",
+          "value": "yekan"
+        },
+        {
+          "title": "B Nazanin (Classic Persian)",
+          "value": "nazanin"
+        },
+        {
+          "title": "B Mitra / B Zar",
+          "value": "mitra"
+        },
+        {
+          "title": "IranNastaliq",
+          "value": "nastaliq"
+        },
+        {
+          "title": "Noto Sans Arabic",
+          "value": "noto-arabic"
+        },
+        {
+          "title": "IBM Plex Sans Arabic",
+          "value": "ibm-arabic"
+        },
+        {
+          "title": "Tajawal (Modern Arabic)",
+          "value": "tajawal"
+        },
+        {
+          "title": "Cairo / Amiri (Arabic)",
+          "value": "arabic"
+        }
       ]
     },
     {
@@ -233,9 +416,18 @@
       "description": "Main calendar shown first in widgets and as the large center number in monthly calendar cells.",
       "default": "persian",
       "data": [
-        { "title": "Persian (Solar Hijri)", "value": "persian" },
-        { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
-        { "title": "Gregorian", "value": "gregorian" }
+        {
+          "title": "Persian (Solar Hijri)",
+          "value": "persian"
+        },
+        {
+          "title": "Islamic (Lunar Hijri)",
+          "value": "islamic"
+        },
+        {
+          "title": "Gregorian",
+          "value": "gregorian"
+        }
       ]
     },
     {
@@ -246,10 +438,22 @@
       "description": "Second calendar shown in widgets and bottom-left cell corner (choose None to hide).",
       "default": "gregorian",
       "data": [
-        { "title": "Gregorian", "value": "gregorian" },
-        { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
-        { "title": "Persian (Solar Hijri)", "value": "persian" },
-        { "title": "None (Hidden)", "value": "none" }
+        {
+          "title": "Gregorian",
+          "value": "gregorian"
+        },
+        {
+          "title": "Islamic (Lunar Hijri)",
+          "value": "islamic"
+        },
+        {
+          "title": "Persian (Solar Hijri)",
+          "value": "persian"
+        },
+        {
+          "title": "None (Hidden)",
+          "value": "none"
+        }
       ]
     },
     {
@@ -260,10 +464,22 @@
       "description": "Third calendar shown in widgets and bottom-right cell corner (choose None to hide).",
       "default": "islamic",
       "data": [
-        { "title": "Islamic (Lunar Hijri)", "value": "islamic" },
-        { "title": "Gregorian", "value": "gregorian" },
-        { "title": "Persian (Solar Hijri)", "value": "persian" },
-        { "title": "None (Hidden)", "value": "none" }
+        {
+          "title": "Islamic (Lunar Hijri)",
+          "value": "islamic"
+        },
+        {
+          "title": "Gregorian",
+          "value": "gregorian"
+        },
+        {
+          "title": "Persian (Solar Hijri)",
+          "value": "persian"
+        },
+        {
+          "title": "None (Hidden)",
+          "value": "none"
+        }
       ]
     },
     {
@@ -274,10 +490,22 @@
       "description": "Choose which weekday starts the 7-column calendar table and Week Ribbon widget.",
       "default": "saturday",
       "data": [
-        { "title": "Saturday", "value": "saturday" },
-        { "title": "Sunday", "value": "sunday" },
-        { "title": "Monday (ISO)", "value": "monday" },
-        { "title": "Friday", "value": "friday" }
+        {
+          "title": "Saturday",
+          "value": "saturday"
+        },
+        {
+          "title": "Sunday",
+          "value": "sunday"
+        },
+        {
+          "title": "Monday (ISO)",
+          "value": "monday"
+        },
+        {
+          "title": "Friday",
+          "value": "friday"
+        }
       ]
     },
     {
@@ -288,12 +516,30 @@
       "description": "Choose which days are highlighted as weekly days off across commands and widgets.",
       "default": "fri",
       "data": [
-        { "title": "Friday (Iran Default)", "value": "fri" },
-        { "title": "Thursday & Friday", "value": "thu-fri" },
-        { "title": "Friday & Saturday (Arab Default)", "value": "fri-sat" },
-        { "title": "Saturday & Sunday (US / EU)", "value": "sat-sun" },
-        { "title": "Sunday Only", "value": "sun" },
-        { "title": "None", "value": "none" }
+        {
+          "title": "Friday (Iran Default)",
+          "value": "fri"
+        },
+        {
+          "title": "Thursday & Friday",
+          "value": "thu-fri"
+        },
+        {
+          "title": "Friday & Saturday (Arab Default)",
+          "value": "fri-sat"
+        },
+        {
+          "title": "Saturday & Sunday (US / EU)",
+          "value": "sat-sun"
+        },
+        {
+          "title": "Sunday Only",
+          "value": "sun"
+        },
+        {
+          "title": "None",
+          "value": "none"
+        }
       ]
     },
     {
@@ -304,11 +550,26 @@
       "description": "Adjust Lunar Hijri dates by +/- days based on regional moon sighting.",
       "default": "0",
       "data": [
-        { "title": "-2 Days", "value": "-2" },
-        { "title": "-1 Day", "value": "-1" },
-        { "title": "0 Days (Standard Umm al-Qura)", "value": "0" },
-        { "title": "+1 Day", "value": "1" },
-        { "title": "+2 Days", "value": "2" }
+        {
+          "title": "-2 Days",
+          "value": "-2"
+        },
+        {
+          "title": "-1 Day",
+          "value": "-1"
+        },
+        {
+          "title": "0 Days (Standard Umm al-Qura)",
+          "value": "0"
+        },
+        {
+          "title": "+1 Day",
+          "value": "1"
+        },
+        {
+          "title": "+2 Days",
+          "value": "2"
+        }
       ]
     },
     {
@@ -319,57 +580,210 @@
       "description": "Choose the country whose public holidays to show. Offline countries include built-in data and also support OpenWorkdays; online-only countries require a holiday download.",
       "default": "IR",
       "data": [
-        { "title": "Iran (IR, Offline + OpenWorkdays)", "value": "IR" },
-        { "title": "Saudi Arabia (SA, Offline + OpenWorkdays)", "value": "SA" },
-        { "title": "Egypt (EG, Offline + Online)", "value": "EG" },
-        { "title": "Iraq (IQ, Offline + Online)", "value": "IQ" },
-        { "title": "Jordan (JO, Offline + OpenWorkdays)", "value": "JO" },
-        { "title": "United Arab Emirates (AE, Offline + OpenWorkdays)", "value": "AE" },
-        { "title": "Qatar (QA, Offline + OpenWorkdays)", "value": "QA" },
-        { "title": "Kuwait (KW, Offline + OpenWorkdays)", "value": "KW" },
-        { "title": "United States (US, Offline + Online)", "value": "US" },
-        { "title": "United Kingdom (GB, Offline + Online)", "value": "GB" },
-        { "title": "Argentina (AR, Online)", "value": "AR" },
-        { "title": "Australia (AU, Online)", "value": "AU" },
-        { "title": "Austria (AT, Online)", "value": "AT" },
-        { "title": "Belgium (BE, Online)", "value": "BE" },
-        { "title": "Brazil (BR, Online)", "value": "BR" },
-        { "title": "Canada (CA, Online)", "value": "CA" },
-        { "title": "Chile (CL, Online)", "value": "CL" },
-        { "title": "China (CN, Online)", "value": "CN" },
-        { "title": "Colombia (CO, Online)", "value": "CO" },
-        { "title": "Czechia (CZ, Online)", "value": "CZ" },
-        { "title": "Denmark (DK, Online)", "value": "DK" },
-        { "title": "Finland (FI, Online)", "value": "FI" },
-        { "title": "France (FR, Online)", "value": "FR" },
-        { "title": "Germany (DE, Online)", "value": "DE" },
-        { "title": "Greece (GR, Online)", "value": "GR" },
-        { "title": "Hong Kong (HK, Online)", "value": "HK" },
-        { "title": "India (IN, OpenWorkdays)", "value": "IN" },
-        { "title": "Indonesia (ID, Online)", "value": "ID" },
-        { "title": "Ireland (IE, Online)", "value": "IE" },
-        { "title": "Israel (IL, OpenWorkdays)", "value": "IL" },
-        { "title": "Italy (IT, Online)", "value": "IT" },
-        { "title": "Japan (JP, Online)", "value": "JP" },
-        { "title": "Mexico (MX, Online)", "value": "MX" },
-        { "title": "Netherlands (NL, Online)", "value": "NL" },
-        { "title": "New Zealand (NZ, Online)", "value": "NZ" },
-        { "title": "Norway (NO, Online)", "value": "NO" },
-        { "title": "Pakistan (PK, OpenWorkdays)", "value": "PK" },
-        { "title": "Philippines (PH, Online)", "value": "PH" },
-        { "title": "Poland (PL, Online)", "value": "PL" },
-        { "title": "Portugal (PT, Online)", "value": "PT" },
-        { "title": "Singapore (SG, Online)", "value": "SG" },
-        { "title": "South Africa (ZA, Online)", "value": "ZA" },
-        { "title": "South Korea (KR, Online)", "value": "KR" },
-        { "title": "Spain (ES, Online)", "value": "ES" },
-        { "title": "Sweden (SE, Online)", "value": "SE" },
-        { "title": "Switzerland (CH, Online)", "value": "CH" },
-        { "title": "Taiwan (TW, OpenWorkdays)", "value": "TW" },
-        { "title": "Thailand (TH, OpenWorkdays)", "value": "TH" },
-        { "title": "Türkiye (TR, Online)", "value": "TR" },
-        { "title": "Vietnam (VN, Online)", "value": "VN" },
-        { "title": "None (No Holidays)", "value": "NONE" }
+        {
+          "title": "Iran (IR, Offline + OpenWorkdays)",
+          "value": "IR"
+        },
+        {
+          "title": "Saudi Arabia (SA, Offline + OpenWorkdays)",
+          "value": "SA"
+        },
+        {
+          "title": "Egypt (EG, Offline + Online)",
+          "value": "EG"
+        },
+        {
+          "title": "Iraq (IQ, Offline + Online)",
+          "value": "IQ"
+        },
+        {
+          "title": "Jordan (JO, Offline + OpenWorkdays)",
+          "value": "JO"
+        },
+        {
+          "title": "United Arab Emirates (AE, Offline + OpenWorkdays)",
+          "value": "AE"
+        },
+        {
+          "title": "Qatar (QA, Offline + OpenWorkdays)",
+          "value": "QA"
+        },
+        {
+          "title": "Kuwait (KW, Offline + OpenWorkdays)",
+          "value": "KW"
+        },
+        {
+          "title": "United States (US, Offline + Online)",
+          "value": "US"
+        },
+        {
+          "title": "United Kingdom (GB, Offline + Online)",
+          "value": "GB"
+        },
+        {
+          "title": "Argentina (AR, Online)",
+          "value": "AR"
+        },
+        {
+          "title": "Australia (AU, Online)",
+          "value": "AU"
+        },
+        {
+          "title": "Austria (AT, Online)",
+          "value": "AT"
+        },
+        {
+          "title": "Belgium (BE, Online)",
+          "value": "BE"
+        },
+        {
+          "title": "Brazil (BR, Online)",
+          "value": "BR"
+        },
+        {
+          "title": "Canada (CA, Online)",
+          "value": "CA"
+        },
+        {
+          "title": "Chile (CL, Online)",
+          "value": "CL"
+        },
+        {
+          "title": "China (CN, Online)",
+          "value": "CN"
+        },
+        {
+          "title": "Colombia (CO, Online)",
+          "value": "CO"
+        },
+        {
+          "title": "Czechia (CZ, Online)",
+          "value": "CZ"
+        },
+        {
+          "title": "Denmark (DK, Online)",
+          "value": "DK"
+        },
+        {
+          "title": "Finland (FI, Online)",
+          "value": "FI"
+        },
+        {
+          "title": "France (FR, Online)",
+          "value": "FR"
+        },
+        {
+          "title": "Germany (DE, Online)",
+          "value": "DE"
+        },
+        {
+          "title": "Greece (GR, Online)",
+          "value": "GR"
+        },
+        {
+          "title": "Hong Kong (HK, Online)",
+          "value": "HK"
+        },
+        {
+          "title": "India (IN, OpenWorkdays)",
+          "value": "IN"
+        },
+        {
+          "title": "Indonesia (ID, Online)",
+          "value": "ID"
+        },
+        {
+          "title": "Ireland (IE, Online)",
+          "value": "IE"
+        },
+        {
+          "title": "Israel (IL, OpenWorkdays)",
+          "value": "IL"
+        },
+        {
+          "title": "Italy (IT, Online)",
+          "value": "IT"
+        },
+        {
+          "title": "Japan (JP, Online)",
+          "value": "JP"
+        },
+        {
+          "title": "Mexico (MX, Online)",
+          "value": "MX"
+        },
+        {
+          "title": "Netherlands (NL, Online)",
+          "value": "NL"
+        },
+        {
+          "title": "New Zealand (NZ, Online)",
+          "value": "NZ"
+        },
+        {
+          "title": "Norway (NO, Online)",
+          "value": "NO"
+        },
+        {
+          "title": "Pakistan (PK, OpenWorkdays)",
+          "value": "PK"
+        },
+        {
+          "title": "Philippines (PH, Online)",
+          "value": "PH"
+        },
+        {
+          "title": "Poland (PL, Online)",
+          "value": "PL"
+        },
+        {
+          "title": "Portugal (PT, Online)",
+          "value": "PT"
+        },
+        {
+          "title": "Singapore (SG, Online)",
+          "value": "SG"
+        },
+        {
+          "title": "South Africa (ZA, Online)",
+          "value": "ZA"
+        },
+        {
+          "title": "South Korea (KR, Online)",
+          "value": "KR"
+        },
+        {
+          "title": "Spain (ES, Online)",
+          "value": "ES"
+        },
+        {
+          "title": "Sweden (SE, Online)",
+          "value": "SE"
+        },
+        {
+          "title": "Switzerland (CH, Online)",
+          "value": "CH"
+        },
+        {
+          "title": "Taiwan (TW, OpenWorkdays)",
+          "value": "TW"
+        },
+        {
+          "title": "Thailand (TH, OpenWorkdays)",
+          "value": "TH"
+        },
+        {
+          "title": "Türkiye (TR, Online)",
+          "value": "TR"
+        },
+        {
+          "title": "Vietnam (VN, Online)",
+          "value": "VN"
+        },
+        {
+          "title": "None (No Holidays)",
+          "value": "NONE"
+        }
       ]
     },
     {
@@ -389,10 +803,22 @@
       "description": "Automatic picks Nager where available and OpenWorkdays for all other countries. Choose Offline Built-in Data Only to disable network sync. OpenWorkdays covers all 50 countries (2024–2030; UK covers England and Wales). Nager falls back to OpenWorkdays where Nager has no data. Neither online service needs a key or account.",
       "default": "auto",
       "data": [
-        { "title": "Automatic (Recommended)", "value": "auto" },
-        { "title": "Offline Built-in Data Only", "value": "offline" },
-        { "title": "OpenWorkdays (All 50 Countries)", "value": "openworkdays" },
-        { "title": "Nager.Holidays (OpenWorkdays Fallback)", "value": "nager" }
+        {
+          "title": "Automatic (Recommended)",
+          "value": "auto"
+        },
+        {
+          "title": "Offline Built-in Data Only",
+          "value": "offline"
+        },
+        {
+          "title": "OpenWorkdays (All 50 Countries)",
+          "value": "openworkdays"
+        },
+        {
+          "title": "Nager.Holidays (OpenWorkdays Fallback)",
+          "value": "nager"
+        }
       ]
     },
     {
@@ -403,12 +829,30 @@
       "description": "Remember your last active view in LocalStorage or force a fixed starting view.",
       "default": "remember",
       "data": [
-        { "title": "Remember Last Used View", "value": "remember" },
-        { "title": "Monthly Card", "value": "table" },
-        { "title": "Quarter / 3-Month View", "value": "season" },
-        { "title": "7-Column Grid", "value": "grid" },
-        { "title": "Split-Pane Day List", "value": "split" },
-        { "title": "Day List", "value": "list" }
+        {
+          "title": "Remember Last Used View",
+          "value": "remember"
+        },
+        {
+          "title": "Monthly Card",
+          "value": "table"
+        },
+        {
+          "title": "Quarter / 3-Month View",
+          "value": "season"
+        },
+        {
+          "title": "7-Column Grid",
+          "value": "grid"
+        },
+        {
+          "title": "Split-Pane Day List",
+          "value": "split"
+        },
+        {
+          "title": "Day List",
+          "value": "list"
+        }
       ]
     },
     {
@@ -419,15 +863,24 @@
       "description": "Remember your last view in Show Today's Date or force List / Cards.",
       "default": "remember",
       "data": [
-        { "title": "Remember Last Used View", "value": "remember" },
-        { "title": "Interactive List", "value": "list" },
-        { "title": "Cards Overview", "value": "cards" }
+        {
+          "title": "Remember Last Used View",
+          "value": "remember"
+        },
+        {
+          "title": "Interactive List",
+          "value": "list"
+        },
+        {
+          "title": "Cards Overview",
+          "value": "cards"
+        }
       ]
     }
   ],
   "dependencies": {
     "@raycast/api": "^2.16.0",
-    "@raycast/utils": "^1.19.0"
+    "@raycast/utils": "^2.3.3"
   },
   "devDependencies": {
     "@raycast/eslint-config": "^2.0.2",
