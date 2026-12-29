@@ -175,7 +175,12 @@ async function fetchOpenWorkdaysYear(country: Exclude<CountryCode, "NONE">, year
   const response = await fetch(url, { signal: AbortSignal.timeout(2500) });
   if (!response.ok) throw new Error(`OpenWorkdays download unavailable: ${country} ${year}`);
 
-  const body: { code?: unknown; year?: unknown; scope?: unknown; holidays?: unknown } | null = await response.json();
+  const body = (await response.json()) as {
+    code?: unknown;
+    year?: unknown;
+    scope?: unknown;
+    holidays?: unknown;
+  } | null;
   const scope = country === "GB" ? "England and Wales" : "national";
   if (body?.code !== country || body.year !== year || body.scope !== scope || !Array.isArray(body.holidays)) {
     throw new Error(`Unexpected OpenWorkdays calendar: ${country} ${year}`);
