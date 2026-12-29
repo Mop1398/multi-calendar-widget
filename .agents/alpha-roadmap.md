@@ -4,6 +4,16 @@ Single source of truth for **Mandatory v1 Store Release** items and **Post-Relea
 
 ---
 
+## Key features
+
+- **Show Today's Date** displays dates and holidays for up to three calendars, with a card and copy actions for each active calendar.
+- **View Calendar** offers five layouts for browsing dates, holidays, and occasions. These include monthly cards, a three-month seasonal overview, a seven-column grid, a split-pane day list, and a day list.
+- **Multi-Calendar Widget** has six faces for different Raycast Root Search widths, including a seven-day view. Its click action can copy the date or open either command.
+- Commands and widgets can show one to three calendars, with a primary calendar and optional secondary and tertiary calendars. Preferences include numeral styles, widget numeral overrides, weekend days, a Hijri moon-sighting offset, and a holiday country. Holiday coverage varies by country and year.
+- Calendar cards support font and theme preferences, including preset colors and a theme that changes with the seasons.
+
+---
+
 ## Part 1 — Mandatory for v1 Store Release (الزامی برای انتشار اول در Raycast Store)
 
 1. **Extension Icon (`assets/command-icon.png`)**
@@ -28,11 +38,13 @@ Single source of truth for **Mandatory v1 Store Release** items and **Post-Relea
 
 ## Part 2 — Post-Release Updates (آپدیت‌های پس از انتشار — v1.1+)
 
+Prioritize these updates based on adoption and user feedback.
+
 - [ ] **Configurable Copy Date Divider (`copyDateSeparator`):** Allow users to choose their default numeric separator (`/`، `-`، `.`، or custom character) in extension preferences for primary copy actions and widget click-to-copy, alongside unit tests in `tests/core.test.mjs`.
 - [ ] **Expandable Occasions Chip & Panel:** Revisit the chevron chip below Monthly / 3-Month cards (see `.agents/furtherSuggestions.md` for the SVG `direction="rtl"` + `text-anchor="start"` note).
 - [ ] **Date Converter Revival:** Re-introduce `date-converter.tsx` (available in git commit `272f08f`) with three-way Jalali/Hijri/Gregorian input and quick-parse UX.
 - [ ] **Holiday countries and sync sources**
-  - Default new installs to **System Region**. Keep explicit country choices and make the country list searchable. If the region is unavailable or unsupported, ask the user to select a country. Keep the choice independent of display language and calendar slots.
+  - Default new installs to **System Region** for the holiday country and use the OS calendar preference for the primary calendar when the extension supports it. If the region or calendar cannot be resolved, offer a manual choice with a searchable country list. Preserve existing explicit choices, let users override either setting independently, and keep the calendar and holidays independent of display language.
   - Start with **Auto** (bundled official records where available, then Nager.Holidays v4 for supported countries and verified OpenWorkdays coverage for gaps) and **Offline**. Add explicit Nager and OpenWorkdays overrides once the automatic behavior is validated. Both public sources can be used without end-user accounts.
   - Fetch only the selected country and Gregorian years covered by the view, then cache by source, country, and year. Preserve the last successful data on network failure, deduplicate holidays, and distinguish estimated lunar dates from official announcements.
   - Add manual `.ics` import as a separate step. Start with all-day events, a preview, and a removable import. Agree on country assignment and deduplication before adding recurring or timed events. Imported holidays should also work offline and for countries without an online provider.
@@ -41,7 +53,7 @@ Single source of truth for **Mandatory v1 Store Release** items and **Post-Relea
 - [ ] **Hebrew, Chinese, and Indian calendar systems**
   - Make each available in any of the existing three calendar slots, including as the primary calendar. Apply the selection to commands, widget faces, and date-copy actions.
   - Specify the Indian calendar variant explicitly before implementation. Validate platform locale support, leap months in the Hebrew and Chinese calendars, month and year navigation, and date conversions across Windows and macOS before enabling the new options.
-- [ ] **Custom Holidays:** Store personal occasions, birthdays, and team holidays in `LocalStorage`.
+- [ ] **Local Day Memos and Custom Holidays:** Let users add, edit, and remove notes on an individual day. Store notes, personal occasions, birthdays, and team holidays locally in `LocalStorage` and show them alongside holidays in the day's events.
 - [ ] **Menu-Bar & Countdown Command (`mode: "menu-bar"`):** Show today's date or countdowns (e.g., Nowruz / Ramadan) in the OS menu bar / tray.
 
 ---
